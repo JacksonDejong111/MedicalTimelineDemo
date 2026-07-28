@@ -15,12 +15,12 @@ export function setTheme(t: Theme): void {
 }
 
 /**
- * Resolve the initial theme and apply it. The app's identity is the dark "clinical instrument"
- * look, so it's the default — an explicit saved preference (e.g. the clinician chose light for a
- * bright room) still wins.
+ * Resolve the initial theme and apply it. Default is now LIGHT — the app runs on the Astryx design
+ * system, whose components are light-only, so a light base keeps everything coherent. A saved
+ * preference still wins.
  */
 export function initTheme(): Theme {
-  let t: Theme = "dark";
+  let t: Theme = "light";
   try {
     const saved = localStorage.getItem("theme");
     if (saved === "dark" || saved === "light") t = saved;

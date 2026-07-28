@@ -4,6 +4,8 @@ import { useI18n } from "../i18n/i18n";
 import { ageFromDob } from "../data/derive";
 import { snapshotAt } from "../timeline/lanes";
 import { laneColor } from "../theme/tokens";
+import { Button } from "@astryxdesign/core/Button";
+import { Badge } from "@astryxdesign/core/Badge";
 import styles from "./SummaryPanel.module.css";
 
 const fmt = (ms: number, lang: string) => new Date(ms).toLocaleDateString(lang === "es" ? "es-ES" : "en-US", { year: "numeric", month: "short", day: "numeric" });
@@ -39,9 +41,9 @@ export function SummaryPanel({ onClose }: { onClose: () => void }) {
             {new Date(patient.dob).toLocaleDateString(lang === "es" ? "es-ES" : "en-US", { year: "numeric", month: "short", day: "numeric" })}
           </div>
         </div>
-        <button type="button" className={styles.close} onClick={onClose} aria-label={t("Hide summary")}>
+        <Button label={t("Hide summary")} variant="ghost" size="sm" onClick={onClose}>
           ⇥
-        </button>
+        </Button>
       </div>
 
       <div className={styles.metaRow}>
@@ -103,7 +105,7 @@ function Section({ label, count, children }: { label: string; count?: number; ch
     <div className={styles.section}>
       <div className={styles.sectionLabel}>
         {label}
-        {count != null && <span className={styles.sectionCount}>{count}</span>}
+        {count != null && <Badge variant="neutral" label={count} />}
       </div>
       {children}
     </div>
