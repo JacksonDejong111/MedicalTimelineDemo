@@ -6,6 +6,13 @@ import type { Sex } from "../data/types";
 import { eventsForPatient, encountersForPatient } from "../fixtures";
 import { workQueueMeta } from "../timeline/queries";
 import { NOW } from "../timeline/now";
+import { TextInput } from "@astryxdesign/core/TextInput";
+import { Selector } from "@astryxdesign/core/Selector";
+import { ToggleButton } from "@astryxdesign/core/ToggleButton";
+import { SegmentedControl, SegmentedControlItem } from "@astryxdesign/core/SegmentedControl";
+import { SelectableCard } from "@astryxdesign/core/SelectableCard";
+import { Avatar } from "@astryxdesign/core/Avatar";
+import { Badge } from "@astryxdesign/core/Badge";
 import styles from "./PatientList.module.css";
 
 type AgeBand = "all" | "u40" | "mid" | "senior";
@@ -16,10 +23,7 @@ const AGE_BANDS: { id: AgeBand; label: string }[] = [
   { id: "senior", label: "65+" },
 ];
 const inBand = (age: number, b: AgeBand): boolean =>
-  b === "all" ||
-  (b === "u40" && age < 40) ||
-  (b === "mid" && age >= 40 && age < 65) ||
-  (b === "senior" && age >= 65);
+  b === "all" || (b === "u40" && age < 40) || (b === "mid" && age >= 40 && age < 65) || (b === "senior" && age >= 65);
 
 type SortId = "overdue" | "lastSeen" | "name";
 const SORTS: { id: SortId; label: string }[] = [
@@ -28,15 +32,9 @@ const SORTS: { id: SortId; label: string }[] = [
   { id: "name", label: "Name" },
 ];
 
-const initials = (name: string): string =>
-  name
-    .split(" ")
-    .map((w) => w[0])
-    .slice(0, 2)
-    .join("");
 const fmt = (ms: number, lang: string) => new Date(ms).toLocaleDateString(lang === "es" ? "es-ES" : "en-US", { month: "short", day: "numeric", year: "numeric" });
 
-/** The sidebar is a work queue — "who needs me", not "show me Margaret". */
+/** The sidebar work queue — migrated to Astryx controls + SelectableCard patient rows. */
 export function PatientList() {
   const { patients, selectedPatientId, selectPatient } = useDashboard();
   const { t, lang } = useI18n();
@@ -46,7 +44,6 @@ export function PatientList() {
   const [sort, setSort] = useState<SortId>("overdue");
   const [chips, setChips] = useState({ careGap: false, overdueScreening: false, discharged: false });
 
-  // Triage metadata + searchable med names, per patient.
   const meta = useMemo(() => {
     const m = new Map<string, ReturnType<typeof workQueueMeta> & { meds: string[] }>();
     for (const p of patients) {
@@ -71,10 +68,7 @@ export function PatientList() {
       if (chips.overdueScreening && !md.overdueScreening) return false;
       if (chips.discharged && !md.recentlyDischarged) return false;
       if (q) {
-        const hit =
-          p.name.toLowerCase().includes(q) ||
-          p.conditions.some((c) => c.toLowerCase().includes(q)) ||
-          md.meds.some((m) => m.includes(q));
+        const hit = p.name.toLowerCase().includes(q) || p.conditions.some((c) => c.toLowerCase().includes(q)) || md.meds.some((m) => m.includes(q));
         if (!hit) return false;
       }
       return true;
@@ -87,15 +81,6 @@ export function PatientList() {
       return (mb.lastSeenMs ?? 0) - (ma.lastSeenMs ?? 0);
     });
   }, [patients, meta, query, sex, band, sort, chips]);
-
-  const onKeyNav = (e: React.KeyboardEvent) => {
-    if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
-    e.preventDefault();
-    const idx = shown.findIndex((p) => p.id === selectedPatientId);
-    const next = e.key === "ArrowDown" ? idx + 1 : idx - 1;
-    const target = shown[Math.max(0, Math.min(shown.length - 1, next))];
-    if (target) selectPatient(target.id);
-  };
 
   const CHIP_DEFS: { id: keyof typeof chips; label: string }[] = [
     { id: "careGap", label: "Care gaps" },
@@ -114,103 +99,51 @@ export function PatientList() {
       </div>
 
       <div className={styles.controls}>
-        <input
-          className={styles.search}
-          placeholder={t("Search name, condition, medication")}
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          aria-label="Search patients"
-        />
+        <TextInput label={t("Search name, condition, medication")} isLabelHidden size="sm" placeholder={t("Search name, condition, medication")} value={query} onChange={(v) => setQuery(v)} hasClear />
         <div className={styles.sortRow}>
           <span className={styles.sortLabel}>{t("Sort")}</span>
-          <select
-            className={styles.sortSelect}
-            value={sort}
-            onChange={(e) => setSort(e.target.value as SortId)}
-            aria-label="Sort patients"
-          >
-            {SORTS.map((s) => (
-              <option key={s.id} value={s.id}>
-                {t(s.label)}
-              </option>
-            ))}
-          </select>
+          <Selector label={t("Sort")} isLabelHidden size="sm" value={sort} options={SORTS.map((s) => ({ value: s.id, label: t(s.label) }))} onChange={(v) => setSort(v as SortId)} />
         </div>
         <div className={styles.chipRow} role="group" aria-label="Filter queue">
           {CHIP_DEFS.map((c) => (
-            <button
-              key={c.id}
-              type="button"
-              className={chips[c.id] ? styles.qchipOn : styles.qchip}
-              aria-pressed={chips[c.id]}
-              onClick={() => toggleChip(c.id)}
-            >
+            <ToggleButton key={c.id} label={t(c.label)} size="sm" isPressed={chips[c.id]} onPressedChange={() => toggleChip(c.id)}>
               {t(c.label)}
-            </button>
+            </ToggleButton>
           ))}
         </div>
-        <div className={styles.segRow} role="group" aria-label="Filter by sex">
-          {(["all", "female", "male"] as const).map((s) => (
-            <button
-              key={s}
-              type="button"
-              className={sex === s ? styles.segOn : styles.seg}
-              aria-pressed={sex === s}
-              onClick={() => setSex(s)}
-            >
-              {s === "all" ? t("All") : s === "female" ? t("Female") : t("Male")}
-            </button>
-          ))}
-        </div>
-        <div className={styles.segRow} role="group" aria-label="Filter by age">
+        <SegmentedControl label="Filter by sex" size="sm" value={sex} onChange={(v) => setSex(v as "all" | Sex)}>
+          <SegmentedControlItem value="all" label={t("All")} />
+          <SegmentedControlItem value="female" label={t("Female")} />
+          <SegmentedControlItem value="male" label={t("Male")} />
+        </SegmentedControl>
+        <SegmentedControl label="Filter by age" size="sm" value={band} onChange={(v) => setBand(v as AgeBand)}>
           {AGE_BANDS.map((b) => (
-            <button
-              key={b.id}
-              type="button"
-              className={band === b.id ? styles.segOn : styles.seg}
-              aria-pressed={band === b.id}
-              onClick={() => setBand(b.id)}
-            >
-              {t(b.label)}
-            </button>
+            <SegmentedControlItem key={b.id} value={b.id} label={t(b.label)} />
           ))}
-        </div>
+        </SegmentedControl>
       </div>
 
       <div className={styles.count}>{t(shown.length === 1 ? "{n} patient" : "{n} patients", { n: shown.length })}</div>
 
-      <div className={styles.list} role="listbox" aria-label="Patients" tabIndex={0} onKeyDown={onKeyNav}>
+      <div className={styles.list} role="list" aria-label="Patients">
         {shown.map((p) => {
-          const active = p.id === selectedPatientId;
           const md = meta.get(p.id)!;
           return (
-            <button
-              key={p.id}
-              type="button"
-              role="option"
-              aria-selected={active}
-              className={active ? styles.itemOn : styles.item}
-              onClick={() => selectPatient(p.id)}
-            >
-              <span className={styles.avatar}>
-                {initials(p.name)}
-                {md.overdue > 0 && (
-                  <span className={styles.overdue} title={`${md.overdue} overdue`}>
-                    {md.overdue}
+            <SelectableCard key={p.id} label={p.name} isSelected={p.id === selectedPatientId} onChange={() => selectPatient(p.id)} variant="transparent" padding={2}>
+              <div className={styles.itemInner}>
+                <Avatar name={p.name} size="sm" status={md.overdue > 0 ? <Badge variant="error" label={md.overdue} /> : undefined} />
+                <span className={styles.info}>
+                  <span className={styles.name}>{p.name}</span>
+                  <span className={styles.sub}>
+                    {ageFromDob(p.dob)} · {p.sex === "female" ? "F" : "M"} · {p.conditions[0]}
                   </span>
-                )}
-              </span>
-              <span className={styles.info}>
-                <span className={styles.name}>{p.name}</span>
-                <span className={styles.sub}>
-                  {ageFromDob(p.dob)} · {p.sex === "female" ? "F" : "M"} · {p.conditions[0]}
+                  <span className={styles.queueMeta}>
+                    {md.recentlyDischarged && <Badge variant="warning" label={t("Discharged")} />}
+                    <span>{t("Seen {date}", { date: md.lastSeenMs ? fmt(md.lastSeenMs, lang) : "—" })}</span>
+                  </span>
                 </span>
-                <span className={styles.queueMeta}>
-                  {md.recentlyDischarged && <span className={styles.tagDischarge}>{t("Discharged")}</span>}
-                  <span>{t("Seen {date}", { date: md.lastSeenMs ? fmt(md.lastSeenMs, lang) : "—" })}</span>
-                </span>
-              </span>
-            </button>
+              </div>
+            </SelectableCard>
           );
         })}
         {shown.length === 0 && <div className={styles.none}>{t("No patients match.")}</div>}

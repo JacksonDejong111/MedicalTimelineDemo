@@ -25,7 +25,9 @@
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  background: var(--side-bg);
+  /* light panel so Astryx (light-only) controls sit correctly */
+  background: var(--surface);
+  border-right: var(--hairline);
 }
 
 .main {
