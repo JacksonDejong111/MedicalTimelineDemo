@@ -1,0 +1,472 @@
+.panel {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 360px;
+  max-width: 86%;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border-left: var(--hairline);
+  box-shadow: -10px 0 28px rgba(22, 29, 40, 0.12);
+  transform: translateX(100%);
+  transition: transform var(--t-panel) var(--t-ease);
+}
+.open {
+  transform: translateX(0);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 16px;
+  border-bottom: var(--hairline);
+  flex: none;
+}
+.catChip {
+  padding: 3px 10px;
+  border-radius: var(--r-chip);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+.close {
+  margin-left: auto;
+  width: 28px;
+  height: 28px;
+  border: none;
+  border-radius: var(--r-control);
+  background: var(--inset);
+  color: var(--text-muted);
+  font-size: 18px;
+  line-height: 1;
+}
+.close:hover {
+  background: var(--hover);
+  color: var(--text);
+}
+
+.body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 18px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.title {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--ink);
+  letter-spacing: -0.01em;
+}
+.date {
+  margin-top: 3px;
+  font: 500 12.5px var(--mono);
+  color: var(--text-muted);
+}
+.summary {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--text);
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.sectionLabel {
+  font: 600 10px var(--mono);
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+.roTag {
+  margin-left: 8px;
+  font: 600 9px var(--mono);
+  letter-spacing: 0.02em;
+  text-transform: none;
+  color: var(--warn);
+}
+
+/* ── Header status badges ── */
+.statusBadge,
+.statusDanger {
+  font: 600 10px var(--mono);
+  letter-spacing: 0.03em;
+  padding: 2px 8px;
+  border-radius: var(--r-chip);
+}
+.statusBadge {
+  background: var(--inset);
+  color: var(--text-muted);
+  border: var(--hairline);
+}
+.statusDanger {
+  background: color-mix(in srgb, var(--danger) 14%, var(--surface));
+  color: var(--danger);
+  border: 1px solid color-mix(in srgb, var(--danger) 45%, transparent);
+}
+.titleErr {
+  text-decoration: line-through;
+  text-decoration-color: color-mix(in srgb, var(--danger) 70%, transparent);
+  color: var(--text-muted);
+}
+
+/* ── Clinician edit surface ── */
+.editBanner {
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--text);
+  background: var(--inset);
+  border: var(--hairline);
+  border-left: 3px solid var(--primary);
+  border-radius: var(--r-control);
+  padding: 8px 10px;
+}
+.actingAs {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+.actingAs strong {
+  color: var(--ink);
+}
+.actionRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.actionBtn,
+.actionBtnDanger {
+  padding: 5px 11px;
+  border-radius: var(--r-control);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--text);
+}
+.actionBtn:hover {
+  border-color: var(--primary);
+  background: color-mix(in srgb, var(--primary) 8%, var(--surface));
+}
+.actionBtnDanger {
+  border-color: color-mix(in srgb, var(--danger) 40%, transparent);
+  color: var(--danger);
+}
+.actionBtnDanger:hover {
+  background: color-mix(in srgb, var(--danger) 10%, var(--surface));
+}
+.actionForm {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px;
+  border: var(--hairline);
+  border-radius: var(--r-card);
+  background: var(--bg);
+}
+.actionField {
+  font: 600 10px var(--mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.actionInput {
+  width: 100%;
+  min-height: 58px;
+  resize: vertical;
+  border: var(--hairline);
+  border-radius: var(--r-control);
+  padding: 7px 9px;
+  font-size: 13px;
+  font-family: inherit;
+  background: var(--surface);
+  color: var(--ink);
+}
+.actionInput:focus-visible {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 16%, transparent);
+}
+.actionFormBtns {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.actionCancel {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 6px 8px;
+}
+.actionSave,
+.actionSaveDanger {
+  border: none;
+  border-radius: var(--r-control);
+  padding: 6px 14px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  color: #fff;
+}
+.actionSave {
+  background: var(--primary);
+}
+.actionSaveDanger {
+  background: var(--danger);
+}
+.actionSave:disabled,
+.actionSaveDanger:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* ── Edit history / audit trail ── */
+.history {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.histItem {
+  border: var(--hairline);
+  border-left: 3px solid var(--border-strong);
+  border-radius: var(--r-control);
+  padding: 7px 10px;
+  background: var(--surface);
+}
+.histErr {
+  border-left-color: var(--danger);
+}
+.histTop {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.histAction {
+  font: 600 10.5px var(--mono);
+  letter-spacing: 0.02em;
+  color: var(--ink);
+}
+.histWhen {
+  font: 500 10px var(--mono);
+  color: var(--text-faint);
+  white-space: nowrap;
+}
+.histText {
+  margin-top: 3px;
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--text);
+}
+.histReason {
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+.histBy {
+  margin-top: 4px;
+  font: 500 10.5px var(--mono);
+  color: var(--text-faint);
+}
+.auditNote {
+  font-size: 11px;
+  color: var(--text-faint);
+  line-height: 1.4;
+}
+
+.values {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.values th {
+  text-align: left;
+  font-weight: 500;
+  color: var(--text-muted);
+  padding: 6px 0;
+  border-bottom: 1px solid var(--divider);
+}
+.values td {
+  padding: 6px 0;
+  border-bottom: 1px solid var(--divider);
+}
+.valNum {
+  font-family: var(--mono);
+  font-weight: 600;
+  color: var(--ink);
+  text-align: right;
+  white-space: nowrap;
+}
+.ref {
+  font-family: var(--mono);
+  color: var(--text-faint);
+  font-size: 11px;
+  text-align: right;
+  white-space: nowrap;
+  padding-left: 10px;
+}
+
+.meta {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.metaRow {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13px;
+}
+.metaRow dt {
+  color: var(--text-faint);
+}
+.metaRow dd {
+  margin: 0;
+  color: var(--text);
+  font-weight: 500;
+  text-align: right;
+}
+.notes {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+/* Documents (attachments) list + placeholder viewer. */
+.docItem {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  text-align: left;
+  border: var(--hairline);
+  background: var(--bg);
+  border-radius: var(--r-control);
+  padding: 7px 9px;
+  cursor: pointer;
+  margin-top: 6px;
+}
+.docItem:hover {
+  background: var(--inset);
+  border-color: var(--border-strong);
+}
+.docTag {
+  font: 700 9px var(--mono);
+  letter-spacing: 0.05em;
+  color: var(--on-primary);
+  background: var(--primary);
+  padding: 2px 5px;
+  border-radius: 4px;
+  flex: none;
+}
+.docLabel {
+  flex: 1;
+  font-size: 12.5px;
+  color: var(--ink);
+}
+.docOpen {
+  font: 600 10px var(--mono);
+  color: var(--text-faint);
+  flex: none;
+}
+.docViewer {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+}
+.docViewerHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 14px;
+  border-bottom: var(--hairline);
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--ink);
+}
+.docViewerHead button {
+  border: none;
+  background: transparent;
+  font-size: 18px;
+  cursor: pointer;
+  color: var(--text-muted);
+}
+.docViewerBody {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: var(--inset);
+}
+.docPage {
+  width: 180px;
+  height: 232px;
+  background: var(--surface);
+  border: var(--hairline);
+  box-shadow: 0 4px 16px rgba(22, 29, 40, 0.12);
+  border-radius: 3px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 16px;
+  text-align: center;
+}
+.docFile {
+  font: 600 12px var(--mono);
+  color: var(--ink);
+  word-break: break-all;
+}
+.docKind {
+  font-size: 11px;
+  color: var(--text-faint);
+  text-transform: capitalize;
+}
+
+/* Tablet: the detail panel becomes a bottom sheet; 44px touch target on close. */
+@media (max-width: 1024px) {
+  .panel {
+    top: auto;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    max-height: 66%;
+    border-left: none;
+    border-top: var(--hairline);
+    border-radius: var(--r-panel) var(--r-panel) 0 0;
+    transform: translateY(100%);
+    box-shadow: 0 -10px 28px rgba(22, 29, 40, 0.16);
+  }
+  .open {
+    transform: translateY(0);
+  }
+  .close {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}

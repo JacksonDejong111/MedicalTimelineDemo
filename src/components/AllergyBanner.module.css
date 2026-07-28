@@ -1,0 +1,53 @@
+.banner,
+.bannerClear {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 16px;
+  flex: none;
+  border-bottom: var(--hairline);
+  font-size: 13px;
+}
+.banner {
+  background: color-mix(in srgb, var(--danger) 12%, var(--surface));
+  border-bottom-color: color-mix(in srgb, var(--danger) 32%, transparent);
+}
+.bannerClear {
+  background: var(--surface);
+}
+.icon {
+  font-size: 14px;
+  flex: none;
+}
+.banner .icon {
+  color: var(--danger);
+}
+.bannerClear .icon {
+  color: var(--success);
+}
+.label {
+  font: 700 10px var(--mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  flex: none;
+  color: var(--text-muted);
+}
+.list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  min-width: 0;
+}
+.chip {
+  font-weight: 700;
+  font-size: 12.5px;
+  padding: 1px 8px;
+  border-radius: var(--r-chip);
+  background: color-mix(in srgb, var(--danger) 16%, transparent);
+  color: var(--danger);
+}
+.none {
+  color: var(--text-muted);
+  font-weight: 500;
+}

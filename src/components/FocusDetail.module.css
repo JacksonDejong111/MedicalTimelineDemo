@@ -1,0 +1,72 @@
+.svg {
+  display: block;
+  width: 100%;
+}
+.dtHeader {
+  fill: var(--text-faint);
+  font: 700 9.5px var(--mono);
+  letter-spacing: 0.08em;
+}
+.year {
+  fill: var(--text-faint);
+  font: 500 10.5px var(--mono);
+}
+.yearNow {
+  fill: var(--text-muted);
+  font: 700 10.5px var(--mono);
+}
+.barLabel {
+  fill: #fff;
+  font: 600 11px var(--sans);
+  /* thin dark halo keeps white labels crisp over the bar gradient */
+  paint-order: stroke;
+  stroke: rgba(11, 18, 32, 0.3);
+  stroke-width: 0.55px;
+  pointer-events: none;
+}
+/* dose-change arrow above a medication bar's segment boundary */
+.doseArrow {
+  fill: var(--ink);
+  font: 700 9.5px var(--sans);
+  pointer-events: none;
+}
+.laneLabel {
+  fill: var(--text-muted);
+  font: 600 11px var(--sans);
+  pointer-events: none;
+}
+.evtLabel {
+  fill: var(--ink);
+  font: 500 11px var(--sans);
+  pointer-events: none;
+}
+.contCue {
+  fill: var(--text-faint);
+  font: 700 12px var(--sans);
+  pointer-events: none;
+}
+.empty {
+  fill: var(--text-faint);
+  font: 500 12px var(--sans);
+}
+.mark {
+  cursor: pointer;
+}
+.mark:hover {
+  filter: brightness(1.05) drop-shadow(0 2px 3px rgba(11, 18, 32, 0.28));
+}
+/* light-grey chip behind each point-event marker, for clarity */
+.evtBox {
+  fill: color-mix(in srgb, var(--text-muted) 11%, var(--surface));
+  stroke: var(--border);
+  stroke-width: 1;
+}
+.mark:hover .evtBox {
+  fill: color-mix(in srgb, var(--text-muted) 18%, var(--surface));
+  stroke: var(--border-strong);
+}
+.evtBoxSel {
+  fill: color-mix(in srgb, var(--primary) 14%, var(--surface));
+  stroke: var(--ink);
+  stroke-width: 1.3;
+}

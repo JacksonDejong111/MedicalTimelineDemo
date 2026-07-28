@@ -1,0 +1,72 @@
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  height: 64px;
+  padding: 0 20px;
+  background: var(--surface);
+  border-top: var(--hairline);
+  overflow-x: auto;
+  white-space: nowrap;
+}
+
+.identity {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: none;
+  padding-right: 28px;
+  border-right: var(--hairline);
+  height: 100%;
+}
+.avatar {
+  width: 38px;
+  height: 38px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--avatar-bg);
+  color: var(--avatar-fg);
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  font-size: 14px;
+}
+.name {
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--ink);
+  letter-spacing: -0.01em;
+}
+.meta {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.fields {
+  display: flex;
+  align-items: center;
+  gap: 26px;
+  min-width: 0;
+}
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.label {
+  font: 600 10px var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+.val {
+  font-size: 13px;
+  color: var(--text);
+  font-weight: 500;
+}
+.valDanger {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--danger);
+}

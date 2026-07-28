@@ -1,0 +1,182 @@
+.wrap {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  background: var(--surface);
+  border: var(--hairline);
+  border-radius: var(--r-card);
+  overflow: hidden;
+}
+
+.head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 12px 16px;
+  border-bottom: var(--hairline);
+  flex: none;
+}
+.headText {
+  min-width: 0;
+}
+.title {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--ink);
+  letter-spacing: -0.01em;
+}
+.concept {
+  font: 700 9.5px var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  background: var(--inset);
+  border: var(--hairline);
+  border-radius: var(--r-chip);
+  padding: 2px 7px;
+}
+.sub {
+  margin-top: 3px;
+  font-size: 12px;
+  color: var(--text-muted);
+  line-height: 1.4;
+  max-width: 680px;
+}
+.sub b {
+  color: var(--ink);
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  justify-content: flex-end;
+  flex: none;
+  max-width: 38%;
+}
+.legendItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font: 600 10.5px var(--mono);
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+.legendItem i {
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+  flex: none;
+}
+.legendIcon {
+  flex: none;
+  display: block;
+}
+
+/* detail panel — scrolls if the window holds many rows */
+.detailScroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 8px 8px 4px;
+}
+.svg {
+  display: block;
+  width: 100%;
+}
+
+/* minimap — pinned at the bottom, always available to drag */
+.miniPinned {
+  flex: none;
+  border-top: var(--hairline);
+  background: var(--bg);
+  padding: 6px 8px 8px;
+}
+.miniSvg {
+  display: block;
+  width: 100%;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.dtHeader {
+  fill: var(--text-faint);
+  font: 700 9.5px var(--mono);
+  letter-spacing: 0.08em;
+}
+.year {
+  fill: var(--text-faint);
+  font: 500 10.5px var(--mono);
+}
+.yearNow {
+  fill: var(--text-muted);
+  font: 700 10.5px var(--mono);
+}
+.miniYear {
+  fill: var(--text-faint);
+  font: 500 9.5px var(--mono);
+}
+
+.barLabel {
+  fill: #fff;
+  font: 600 10.5px var(--sans);
+  pointer-events: none;
+}
+.laneLabel {
+  fill: var(--text-muted);
+  font: 600 11px var(--sans);
+  pointer-events: none;
+}
+.evtLabel {
+  fill: var(--ink);
+  font: 500 11px var(--sans);
+  pointer-events: none;
+}
+.contCue {
+  fill: var(--text-faint);
+  font: 700 12px var(--sans);
+  pointer-events: none;
+}
+.empty {
+  fill: var(--text-faint);
+  font: 500 12px var(--sans);
+}
+
+.mark {
+  cursor: pointer;
+}
+.mark:hover {
+  filter: brightness(1.07);
+}
+
+/* the draggable blue focus window */
+.winBox {
+  fill: color-mix(in srgb, var(--accent) 26%, transparent);
+  stroke: var(--accent);
+  stroke-width: 2;
+  cursor: grab;
+  transition: fill 0.1s ease;
+}
+.winBox:hover {
+  fill: color-mix(in srgb, var(--accent) 36%, transparent);
+}
+.winBox:active {
+  cursor: grabbing;
+  fill: color-mix(in srgb, var(--accent) 34%, transparent);
+}
+.winHandle {
+  fill: transparent;
+  cursor: ew-resize;
+}
+.winHandle:hover {
+  fill: color-mix(in srgb, var(--accent) 45%, transparent);
+}
+.track {
+  cursor: pointer;
+}
