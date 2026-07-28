@@ -7,6 +7,7 @@ import { groupByAnalyte, snapshotAt } from "../timeline/lanes";
 import type { TimelineEvent } from "../timeline/model";
 import { vitalColor } from "../theme/tokens";
 import type { Theme } from "../theme/applyTokens";
+import { Button } from "@astryxdesign/core/Button";
 import styles from "./Masthead.module.css";
 
 /**
@@ -109,16 +110,9 @@ export function Masthead({ theme, summaryOpen, sidebarOpen, onToggleTheme, onTog
       </svg>
 
       <div className={styles.top}>
-        <button
-          type="button"
-          className={styles.sidebarToggle}
-          onClick={onToggleSidebar}
-          aria-pressed={sidebarOpen}
-          aria-label={sidebarOpen ? "Collapse patient list" : "Expand patient list"}
-          title="Toggle patient list"
-        >
+        <Button label={sidebarOpen ? "Collapse patient list" : "Expand patient list"} variant="ghost" size="sm" onClick={onToggleSidebar}>
           {sidebarOpen ? "«" : "»"}
-        </button>
+        </Button>
         <span className={styles.channel}>
           {isLive ? (
             <>
@@ -132,15 +126,13 @@ export function Masthead({ theme, summaryOpen, sidebarOpen, onToggleTheme, onTog
           )}
         </span>
         <div className={styles.controls}>
-          <button type="button" className={styles.langBtn} onClick={() => setLang(lang === "es" ? "en" : "es")} aria-label="Language / Idioma" title="Language / Idioma">
+          <Button label="Language / Idioma" variant="secondary" size="sm" onClick={() => setLang(lang === "es" ? "en" : "es")}>
             {lang === "es" ? "ES" : "EN"}
-          </button>
-          <button type="button" className={styles.iconBtn} onClick={onToggleTheme} aria-pressed={theme === "dark"} aria-label="Toggle dark mode" title="Toggle dark mode">
+          </Button>
+          <Button label="Toggle dark mode" variant="secondary" size="sm" onClick={onToggleTheme}>
             {theme === "dark" ? "☀" : "☾"}
-          </button>
-          <button type="button" className={summaryOpen ? styles.sumOn : styles.sum} aria-pressed={summaryOpen} onClick={onToggleSummary}>
-            {t("Summary")}
-          </button>
+          </Button>
+          <Button label={t("Summary")} variant={summaryOpen ? "primary" : "secondary"} size="sm" onClick={onToggleSummary} />
         </div>
       </div>
 
