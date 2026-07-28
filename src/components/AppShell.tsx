@@ -1,7 +1,9 @@
 import { useState } from "react";
 import { getTheme, setTheme } from "../theme/theme";
 import type { Theme } from "../theme/applyTokens";
+import { MonitorProvider } from "../state/MonitorContext";
 import { PatientList } from "./PatientList";
+import { Masthead } from "./Masthead";
 import { FilterBar } from "./FilterBar";
 import { FocusTimeline } from "./FocusTimeline";
 import { AiBrief } from "./AiBrief";
@@ -17,6 +19,7 @@ import styles from "./AppShell.module.css";
  */
 export function AppShell() {
   const [summaryOpen, setSummaryOpen] = useState(true);
+  const [sidebarOpen, setSidebarOpen] = useState(true);
   const [theme, setThemeState] = useState<Theme>(() => getTheme());
   const toggleTheme = () => {
     const next: Theme = theme === "dark" ? "light" : "dark";
@@ -25,36 +28,22 @@ export function AppShell() {
   };
 
   return (
-    <div className={styles.shell}>
+    <MonitorProvider>
+    <div className={sidebarOpen ? styles.shell : `${styles.shell} ${styles.shellCollapsed}`}>
       <aside className={styles.sidebar}>
         <PatientList />
       </aside>
 
       <main className={styles.main}>
         <AllergyBanner />
-        <div className={styles.variantBar}>
-          <span className={styles.variantLabel}>Patient Timeline</span>
-          <div className={styles.variantRight}>
-            <button
-              type="button"
-              className={styles.themeBtn}
-              onClick={toggleTheme}
-              aria-pressed={theme === "dark"}
-              aria-label="Toggle dark mode"
-              title="Toggle dark mode"
-            >
-              {theme === "dark" ? "☀" : "☾"}
-            </button>
-            <button
-              type="button"
-              className={summaryOpen ? styles.summaryToggleOn : styles.summaryToggle}
-              aria-pressed={summaryOpen}
-              onClick={() => setSummaryOpen((v) => !v)}
-            >
-              Summary
-            </button>
-          </div>
-        </div>
+        <Masthead
+          theme={theme}
+          summaryOpen={summaryOpen}
+          sidebarOpen={sidebarOpen}
+          onToggleTheme={toggleTheme}
+          onToggleSummary={() => setSummaryOpen((v) => !v)}
+          onToggleSidebar={() => setSidebarOpen((v) => !v)}
+        />
         <FilterBar />
         <AiBrief />
         <div className={styles.stage}>
@@ -66,5 +55,6 @@ export function AppShell() {
         <DetailPanel />
       </main>
     </div>
+    </MonitorProvider>
   );
 }

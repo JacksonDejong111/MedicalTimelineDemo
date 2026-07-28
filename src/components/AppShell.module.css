@@ -6,11 +6,23 @@
   height: 100%;
   width: 100%;
   background: var(--bg);
+  transition: grid-template-columns var(--t-panel) var(--t-ease);
+}
+/* collapsed: the sidebar column shrinks to 0 (its content is clipped by .sidebar's overflow) */
+.shellCollapsed {
+  grid-template-columns: 0 1fr;
+}
+@media (prefers-reduced-motion: reduce) {
+  .shell {
+    transition: none;
+  }
 }
 
 .sidebar {
   grid-area: sidebar;
   min-height: 0;
+  min-width: 0;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   background: var(--side-bg);

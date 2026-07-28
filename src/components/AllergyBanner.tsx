@@ -1,4 +1,5 @@
 import { useDashboard } from "../state/DashboardContext";
+import { useI18n } from "../i18n/i18n";
 import styles from "./AllergyBanner.module.css";
 
 /**
@@ -7,6 +8,7 @@ import styles from "./AllergyBanner.module.css";
  */
 export function AllergyBanner() {
   const { patient } = useDashboard();
+  const { t } = useI18n();
   const has = patient.allergies.length > 0;
 
   return (
@@ -14,7 +16,7 @@ export function AllergyBanner() {
       <span className={styles.icon} aria-hidden>
         {has ? "⚠" : "✓"}
       </span>
-      <span className={styles.label}>Allergies</span>
+      <span className={styles.label}>{t("Allergies")}</span>
       {has ? (
         <span className={styles.list}>
           {patient.allergies.map((a) => (
@@ -24,7 +26,7 @@ export function AllergyBanner() {
           ))}
         </span>
       ) : (
-        <span className={styles.none}>No known drug allergies</span>
+        <span className={styles.none}>{t("No known drug allergies")}</span>
       )}
     </div>
   );

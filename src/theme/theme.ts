@@ -14,17 +14,16 @@ export function setTheme(t: Theme): void {
   }
 }
 
-/** Resolve the initial theme (saved preference → OS preference → light) and apply it. */
+/**
+ * Resolve the initial theme and apply it. The app's identity is the dark "clinical instrument"
+ * look, so it's the default — an explicit saved preference (e.g. the clinician chose light for a
+ * bright room) still wins.
+ */
 export function initTheme(): Theme {
-  let t: Theme = "light";
+  let t: Theme = "dark";
   try {
     const saved = localStorage.getItem("theme");
-    t =
-      saved === "dark" || saved === "light"
-        ? saved
-        : window.matchMedia?.("(prefers-color-scheme: dark)").matches
-          ? "dark"
-          : "light";
+    if (saved === "dark" || saved === "light") t = saved;
   } catch {
     /* ignore */
   }

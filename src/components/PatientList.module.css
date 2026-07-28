@@ -4,6 +4,8 @@
   flex-direction: column;
   min-height: 0;
   height: 100%;
+  width: 300px; /* keep full width while the sidebar collapses so content clips cleanly, not squished */
+  flex: none;
   color: var(--side-name);
 }
 

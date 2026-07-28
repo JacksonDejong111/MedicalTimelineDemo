@@ -1,5 +1,7 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useDashboard } from "../state/DashboardContext";
+import { useMonitor } from "../state/MonitorContext";
+import { useI18n } from "../i18n/i18n";
 import type { EventCategory, MedicalEvent } from "../data/types";
 import { categoryColor } from "../theme/tokens";
 import { CategoryIcon } from "./CategoryIcon";
@@ -19,6 +21,11 @@ import styles from "./FocusTimeline.module.css";
 const YEAR_MS = 365.25 * 24 * 3600 * 1000;
 const fyOf = (d: Date): number =>
   d.getFullYear() + (d.getTime() - new Date(d.getFullYear(), 0, 1).getTime()) / YEAR_MS;
+/** Inverse of fyOf — a fractional year back to a millisecond timestamp (for the as-of readout). */
+const msFromFy = (fy: number): number => {
+  const y = Math.floor(fy);
+  return new Date(y, 0, 1).getTime() + (fy - y) * YEAR_MS;
+};
 
 const CAT_LABEL: Record<EventCategory, string> = {
   diagnosis: "Diagnoses",
@@ -34,10 +41,9 @@ const CAT_LABEL: Record<EventCategory, string> = {
 
 const SPAN_CATS = new Set<EventCategory>(["diagnosis", "medication"]);
 
-const VIEW_W = 1160;
+const DEFAULT_W = 1160; // fallback until the container is measured
 // minimap geometry
 const MPADL = 12;
-const MPLOT = VIEW_W - 24;
 const MH = 64;
 const MBASE = 33; // baseline y
 const WIN_Y = 15;
@@ -64,6 +70,8 @@ interface PointItem {
 }
 export function FocusTimeline() {
   const { patient, patientEvents, today, openEvent, selectedEventId, match, isFilterActive, editLog } = useDashboard();
+  const { reportWindow, goLiveTick, highlightLabel } = useMonitor();
+  const { t } = useI18n();
   // When any filter is active, REMOVE the non-matching events entirely (don't just dim them).
   const keep = (id: string) => !isFilterActive || match.matchIds.has(id);
 
@@ -145,6 +153,33 @@ export function FocusTimeline() {
   }, [patient, patientEvents, today, editLog]);
 
   const { START, END, spans, points, allDots, cats } = model;
+
+  // Render the chart 1:1 with its container: measure the real pixel width so that hiding the summary
+  // EXPANDS the timeline (more horizontal room, same text/bar sizes) instead of scaling the whole SVG.
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const [W, setW] = useState(DEFAULT_W);
+  const MPLOT = W - 24; // minimap plot width
+  // Measure the non-scrolling wrap (minus the inner panels' 8px+8px padding) so a vertical scrollbar
+  // can't feed back into the width. The guard makes this safe to run on every render.
+  const measureW = useCallback(() => {
+    const el = wrapRef.current;
+    if (!el) return;
+    const w = Math.max(320, Math.round(el.clientWidth - 16));
+    setW((prev) => (prev === w ? prev : w));
+  }, []);
+  // Re-measure after every render — catches React-driven layout changes (hiding the Summary panel,
+  // filter reflows) that a ResizeObserver misses. The ResizeObserver then covers pure window resizes.
+  useLayoutEffect(() => {
+    measureW();
+  });
+  useEffect(() => {
+    const el = wrapRef.current;
+    if (!el) return;
+    const ro = new ResizeObserver(measureW);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [measureW]);
+
   // Only matching events reach the detail panel and minimap when a filter is on. A medication course
   // stays if ANY of its dose-era segments match.
   const spanKept = (s: SpanItem) =>
@@ -154,10 +189,15 @@ export function FocusTimeline() {
   const visDots = isFilterActive ? allDots.filter((d) => keep(d.id)) : allDots;
 
   const [win, setWin] = useState(() => ({ s: Math.max(START, END - DEFAULT_SPAN), e: END }));
-  // Reset the window to "recent" whenever the patient (and thus the life range) changes.
+  // Reset the window to "recent" whenever the patient changes OR the readout asks to return to live.
   useEffect(() => {
     setWin({ s: Math.max(START, END - DEFAULT_SPAN), e: END });
-  }, [patient.id, START, END]);
+  }, [patient.id, START, END, goLiveTick]);
+
+  // Report the window's right edge to the monitor readout so it can time-travel the vitals.
+  useEffect(() => {
+    reportWindow(msFromFy(win.e), win.e >= END - 0.05);
+  }, [win.e, END, reportWindow]);
 
   const miniRef = useRef<SVGSVGElement>(null);
   const drag = useRef<{ mode: "move" | "l" | "r"; startYr: number; w0: { s: number; e: number } } | null>(null);
@@ -167,7 +207,7 @@ export function FocusTimeline() {
     const el = miniRef.current;
     if (!el) return win.s;
     const r = el.getBoundingClientRect();
-    const svgX = ((clientX - r.left) / r.width) * VIEW_W;
+    const svgX = ((clientX - r.left) / r.width) * W;
     return START + ((svgX - MPADL) / MPLOT) * (END - START);
   };
   const onDown = (mode: "move" | "l" | "r" | "jump") => (e: React.PointerEvent) => {
@@ -220,23 +260,24 @@ export function FocusTimeline() {
   const todayYr = new Date(today).getFullYear();
 
   return (
-    <div className={styles.wrap}>
+    <div className={styles.wrap} ref={wrapRef}>
       <div className={styles.head}>
         <div className={styles.headText}>
           <div className={styles.title}>
-            {patient.name} <span className={styles.concept}>Recent focus + minimap</span>
+            {t("Timeline")} <span className={styles.concept}>{t("Recent focus + minimap")}</span>
           </div>
           <div className={styles.sub}>
-            The window below shows <b>{(win.e - win.s).toFixed(1)} years</b> in detail (
-            {Math.round(win.s)}–{Math.round(win.e)}). Drag the blue box on the minimap to move it; drag its
-            edges to widen the range.
+            {t(
+              "The window below shows {years} years in detail ({from}–{to}). Drag the blue box on the minimap to move it; drag its edges to widen the range.",
+              { years: (win.e - win.s).toFixed(1), from: Math.round(win.s), to: Math.round(win.e) },
+            )}
           </div>
         </div>
         <div className={styles.legend}>
           {[...cats].map((c) => (
             <span key={c} className={styles.legendItem}>
               <CategoryIcon cat={c} size={14} color={categoryColor[c]} className={styles.legendIcon} />
-              {CAT_LABEL[c]}
+              {t(CAT_LABEL[c])}
             </span>
           ))}
         </div>
@@ -245,12 +286,15 @@ export function FocusTimeline() {
       {/* DETAIL panel (scrolls if tall) */}
       <div className={styles.detailScroll}>
         <FocusDetail
+          key={patient.id}
+          width={W}
           spans={visSpans}
           points={visPoints}
           win={win}
           todayYr={todayYr}
           openEvent={openEvent}
           selectedEventId={selectedEventId}
+          highlightLabel={highlightLabel}
         />
       </div>
 
@@ -258,7 +302,7 @@ export function FocusTimeline() {
       <div className={styles.miniPinned}>
         <svg
           ref={miniRef}
-          viewBox={`0 0 ${VIEW_W} ${MH}`}
+          viewBox={`0 0 ${W} ${MH}`}
           width="100%"
           preserveAspectRatio="xMidYMid meet"
           className={styles.miniSvg}
@@ -267,7 +311,7 @@ export function FocusTimeline() {
           onPointerCancel={onUpMini}
         >
           <text x={MPADL} y={12} className={styles.dtHeader}>
-            WHOLE LIFE · drag to focus
+            {t("WHOLE LIFE · drag to focus")}
           </text>
           {/* baseline */}
           <line x1={MPADL} x2={MPADL + MPLOT} y1={MBASE} y2={MBASE} stroke={tk.borderStrong} strokeWidth={1.5} />
@@ -297,12 +341,18 @@ export function FocusTimeline() {
           {[-3, 0, 3].map((o) => (
             <line key={o} x1={(wx0 + wx1) / 2 + o} x2={(wx0 + wx1) / 2 + o} y1={MBASE - 6} y2={MBASE + 6} stroke={tk.primary} strokeWidth={1} opacity={0.5} pointerEvents="none" />
           ))}
-          {/* resize handles + visible edge grips */}
-          <rect className={styles.winHandle} x={wx0 - 4} y={WIN_Y} width={9} height={WIN_H} onPointerDown={onDown("l")} />
-          <rect className={styles.winHandle} x={wx1 - 5} y={WIN_Y} width={9} height={WIN_H} onPointerDown={onDown("r")} />
-          {[wx0, wx1].map((gx, k) => (
-            <line key={`eg${k}`} x1={gx} x2={gx} y1={MBASE - 8} y2={MBASE + 8} stroke={tk.primary} strokeWidth={2} opacity={0.55} pointerEvents="none" />
-          ))}
+          {/* resize handles — wide, tall hit zones biased OUTWARD (so they don't eat the move area even
+              when the box is tiny) + a clear grip bar on each edge that overhangs the box top/bottom */}
+          <g className={styles.resize} onPointerDown={onDown("l")}>
+            <rect className={styles.resizeHit} x={wx0 - 12} y={WIN_Y - 6} width={18} height={WIN_H + 12} />
+            <rect className={styles.grip} x={wx0 - 2.5} y={WIN_Y - 4} width={5} height={WIN_H + 8} rx={2.5} />
+            <line className={styles.gripNotch} x1={wx0} x2={wx0} y1={MBASE - 5} y2={MBASE + 5} />
+          </g>
+          <g className={styles.resize} onPointerDown={onDown("r")}>
+            <rect className={styles.resizeHit} x={wx1 - 6} y={WIN_Y - 6} width={18} height={WIN_H + 12} />
+            <rect className={styles.grip} x={wx1 - 2.5} y={WIN_Y - 4} width={5} height={WIN_H + 8} rx={2.5} />
+            <line className={styles.gripNotch} x1={wx1} x2={wx1} y1={MBASE - 5} y2={MBASE + 5} />
+          </g>
         </svg>
       </div>
     </div>

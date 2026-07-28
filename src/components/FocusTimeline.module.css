@@ -53,11 +53,10 @@
 
 .legend {
   display: flex;
-  flex-wrap: wrap;
-  gap: 4px 12px;
+  flex-wrap: nowrap;
+  gap: 11px;
   justify-content: flex-end;
   flex: none;
-  max-width: 38%;
 }
 .legendItem {
   display: inline-flex;
@@ -170,12 +169,30 @@
   cursor: grabbing;
   fill: color-mix(in srgb, var(--accent) 34%, transparent);
 }
-.winHandle {
-  fill: transparent;
+/* resize handle: a wide invisible hit zone + a visible grip bar that overhangs the box edge */
+.resize {
   cursor: ew-resize;
 }
-.winHandle:hover {
-  fill: color-mix(in srgb, var(--accent) 45%, transparent);
+.resizeHit {
+  fill: transparent;
+}
+.grip {
+  fill: var(--accent);
+  stroke: color-mix(in srgb, var(--ink) 32%, transparent);
+  stroke-width: 0.75;
+  pointer-events: none;
+  transition:
+    fill 0.1s ease,
+    transform 0.1s ease;
+}
+.gripNotch {
+  stroke: color-mix(in srgb, var(--ink) 40%, transparent);
+  stroke-width: 1;
+  pointer-events: none;
+}
+.resize:hover .grip,
+.resize:active .grip {
+  fill: var(--focus);
 }
 .track {
   cursor: pointer;

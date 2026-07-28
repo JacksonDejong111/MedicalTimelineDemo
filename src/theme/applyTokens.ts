@@ -1,4 +1,4 @@
-import { color, darkColor, categoryColor, laneColor, radius, space, font, timing } from "./tokens";
+import { color, darkColor, categoryColor, laneColor, vitalColor, radius, space, font, timing } from "./tokens";
 
 /** camelCase -> kebab-case, so `borderStrong` -> `border-strong` (matches dementIA var names). */
 const kebab = (s: string): string => s.replace(/[A-Z]/g, (m) => "-" + m.toLowerCase());
@@ -16,6 +16,7 @@ function buildVars(theme: Theme): Record<string, string> {
     ...Object.fromEntries(Object.entries(c).map(([k, v]) => [`--${kebab(k)}`, v])),
     ...Object.fromEntries(Object.entries(categoryColor).map(([k, v]) => [`--cat-${k}`, v])),
     ...Object.fromEntries(Object.entries(laneColor).map(([k, v]) => [`--lane-${k}`, v])),
+    ...Object.fromEntries(Object.entries(vitalColor).map(([k, v]) => [`--vital-${k}`, v])),
     ...Object.fromEntries(Object.entries(radius).map(([k, v]) => [`--r-${kebab(k)}`, v])),
     ...Object.fromEntries(Object.entries(space).map(([k, v]) => [`--sp-${k}`, v])),
     ...Object.fromEntries(Object.entries(timing).map(([k, v]) => [`--t-${k}`, v])),

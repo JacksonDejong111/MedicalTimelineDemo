@@ -1,4 +1,5 @@
 import { useDashboard } from "../state/DashboardContext";
+import { useI18n } from "../i18n/i18n";
 import { CATEGORIES } from "../data/categories";
 import { BODY_REGIONS, BODY_REGION_LABEL } from "../data/bodyRegions";
 import type { Department } from "../data/departments";
@@ -21,6 +22,7 @@ export function FilterBar() {
     clearFilters,
     match,
   } = useDashboard();
+  const { t } = useI18n();
 
   return (
     <div className={styles.bar}>
@@ -31,7 +33,7 @@ export function FilterBar() {
           </span>
           <input
             className={styles.search}
-            placeholder="Search events…"
+            placeholder={t("Search events…")}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             aria-label="Search events"
@@ -55,10 +57,10 @@ export function FilterBar() {
             onChange={(e) => setDepartment(e.target.value ? (e.target.value as Department) : null)}
             aria-label="Filter by hospital department or specialty"
           >
-            <option value="">All specialties</option>
+            <option value="">{t("All specialties")}</option>
             {availableDepartments.map((d) => (
               <option key={d.id} value={d.id}>
-                {d.label}
+                {t(d.label)}
               </option>
             ))}
           </select>
@@ -68,22 +70,22 @@ export function FilterBar() {
             onChange={(e) => setBodyRegion(e.target.value ? (e.target.value as BodyRegion) : null)}
             aria-label="Filter by body region"
           >
-            <option value="">All regions</option>
+            <option value="">{t("All regions")}</option>
             {BODY_REGIONS.map((r) => (
               <option key={r} value={r}>
-                {BODY_REGION_LABEL[r]}
+                {t(BODY_REGION_LABEL[r])}
               </option>
             ))}
           </select>
 
           {isFilterActive && (
             <span className={styles.count}>
-              <strong>{match.matchCount}</strong> matching
+              <strong>{match.matchCount}</strong> {t("matching")}
             </span>
           )}
           {isFilterActive && (
             <button type="button" className={styles.clear} onClick={clearFilters}>
-              Clear
+              {t("Clear")}
             </button>
           )}
         </div>
@@ -102,7 +104,7 @@ export function FilterBar() {
               onClick={() => toggleCategory(c.id)}
             >
               <CategoryIcon cat={c.id} size={14} color={c.color} className={styles.chipIcon} />
-              {c.label}
+              {t(c.label)}
             </button>
           );
         })}

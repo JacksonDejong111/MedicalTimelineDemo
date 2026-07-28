@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useDashboard } from "../state/DashboardContext";
+import { useI18n } from "../i18n/i18n";
 import { CATEGORY_META } from "../data/categories";
 import { BODY_REGION_LABEL } from "../data/bodyRegions";
 import { editPolicy, ACTION_LABEL, type EditAction } from "../data/editPolicy";
@@ -22,6 +23,7 @@ interface ActionDef {
 /** Slides in from the right on event click. Esc closes. Also the doctor's edit surface (mockup). */
 export function DetailPanel() {
   const { selectedEvent, closeEvent, editLog, logEdit, currentClinician } = useDashboard();
+  const { t: tr } = useI18n(); // `tr` — the local `t` in save() is the trimmed text
   const closeRef = useRef<HTMLButtonElement>(null);
 
   const lastRef = useRef(selectedEvent);
@@ -40,7 +42,9 @@ export function DetailPanel() {
 
   useEffect(() => {
     if (!open) return;
-    closeRef.current?.focus();
+    // preventScroll: the panel is still off-screen (translateX(100%)) when this runs — a normal focus
+    // would scroll it into view and shove the whole page left, then rubber-band as the slide finishes.
+    closeRef.current?.focus({ preventScroll: true });
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         if (form) setForm(null);
@@ -108,11 +112,11 @@ export function DetailPanel() {
               {meta.label}
             </span>
             {flagged ? (
-              <span className={styles.statusDanger}>Entered in error</span>
+              <span className={styles.statusDanger}>{tr("Entered in error")}</span>
             ) : resolved ? (
-              <span className={styles.statusBadge}>Resolved</span>
+              <span className={styles.statusBadge}>{tr("Resolved")}</span>
             ) : discontinued ? (
-              <span className={styles.statusBadge}>Discontinued</span>
+              <span className={styles.statusBadge}>{tr("Discontinued")}</span>
             ) : null}
             <button
               ref={closeRef}
@@ -137,8 +141,8 @@ export function DetailPanel() {
             {ev.values && ev.values.length > 0 && (
               <div className={styles.section}>
                 <div className={styles.sectionLabel}>
-                  Results
-                  {caps.valueSource && <span className={styles.roTag}>🔒 read-only · {caps.valueSource}</span>}
+                  {tr("Results")}
+                  {caps.valueSource && <span className={styles.roTag}>🔒 {tr("read-only")} · {caps.valueSource}</span>}
                 </div>
                 <table className={styles.values}>
                   <tbody>
@@ -156,7 +160,7 @@ export function DetailPanel() {
 
             {ev.attachments && ev.attachments.length > 0 && (
               <div className={styles.section}>
-                <div className={styles.sectionLabel}>Documents</div>
+                <div className={styles.sectionLabel}>{tr("Documents")}</div>
                 {ev.attachments.map((a) => (
                   <button key={a.id} type="button" className={styles.docItem} onClick={() => setDoc(a)}>
                     <span className={styles.docTag}>{a.type === "image" ? "IMG" : a.type === "summary" ? "SUM" : "RPT"}</span>
@@ -170,19 +174,19 @@ export function DetailPanel() {
             <dl className={styles.meta}>
               {ev.bodyRegion && (
                 <div className={styles.metaRow}>
-                  <dt>Body region</dt>
-                  <dd>{BODY_REGION_LABEL[ev.bodyRegion]}</dd>
+                  <dt>{tr("Body region")}</dt>
+                  <dd>{tr(BODY_REGION_LABEL[ev.bodyRegion])}</dd>
                 </div>
               )}
               {ev.provider && (
                 <div className={styles.metaRow}>
-                  <dt>Provider</dt>
+                  <dt>{tr("Provider")}</dt>
                   <dd>{ev.provider}</dd>
                 </div>
               )}
               {ev.location && (
                 <div className={styles.metaRow}>
-                  <dt>Location</dt>
+                  <dt>{tr("Location")}</dt>
                   <dd>{ev.location}</dd>
                 </div>
               )}
@@ -190,14 +194,14 @@ export function DetailPanel() {
 
             {ev.notes && (
               <div className={styles.section}>
-                <div className={styles.sectionLabel}>Notes</div>
+                <div className={styles.sectionLabel}>{tr("Notes")}</div>
                 <p className={styles.notes}>{ev.notes}</p>
               </div>
             )}
 
             {/* ── Clinician edit surface (mockup, audited) ── */}
             <div className={styles.section}>
-              <div className={styles.sectionLabel}>Record actions</div>
+              <div className={styles.sectionLabel}>{tr("Record actions")}</div>
               <div className={styles.editBanner}>{caps.note}</div>
               <div className={styles.actingAs}>
                 Acting as <strong>{currentClinician.name}</strong> · {currentClinician.role} — every action is logged.
@@ -215,7 +219,7 @@ export function DetailPanel() {
                   />
                   <div className={styles.actionFormBtns}>
                     <button type="button" className={styles.actionCancel} onClick={() => setForm(null)}>
-                      Cancel
+                      {tr("Cancel")}
                     </button>
                     <button
                       type="button"
@@ -223,7 +227,7 @@ export function DetailPanel() {
                       disabled={!text.trim()}
                       onClick={save}
                     >
-                      {form.kind === "annotate" ? "Save annotation" : form.kind === "amend" ? "Save amendment" : `Confirm · ${form.btn}`}
+                      {form.kind === "annotate" ? tr("Save annotation") : form.kind === "amend" ? tr("Save amendment") : tr("Confirm · {btn}", { btn: tr(form.btn) })}
                     </button>
                   </div>
                 </div>
@@ -239,7 +243,7 @@ export function DetailPanel() {
                         setText("");
                       }}
                     >
-                      {a.btn}
+                      {tr(a.btn)}
                     </button>
                   ))}
                 </div>
@@ -248,7 +252,7 @@ export function DetailPanel() {
 
             {history.length > 0 && (
               <div className={styles.section}>
-                <div className={styles.sectionLabel}>Edit history · audit trail</div>
+                <div className={styles.sectionLabel}>{tr("Edit history · audit trail")}</div>
                 <ul className={styles.history}>
                   {history.map((h) => (
                     <li key={h.id} className={h.action === "flag-error" ? `${styles.histItem} ${styles.histErr}` : styles.histItem}>

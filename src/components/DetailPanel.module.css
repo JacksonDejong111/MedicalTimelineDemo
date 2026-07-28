@@ -12,10 +12,20 @@
   border-left: var(--hairline);
   box-shadow: -10px 0 28px rgba(22, 29, 40, 0.12);
   transform: translateX(100%);
-  transition: transform var(--t-panel) var(--t-ease);
+  opacity: 0;
+  will-change: transform, opacity;
+  transition:
+    transform var(--t-panel) var(--t-ease),
+    opacity var(--t-panel) var(--t-ease);
 }
 .open {
   transform: translateX(0);
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .panel {
+    transition: none;
+  }
 }
 
 .header {

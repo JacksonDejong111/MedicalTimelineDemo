@@ -1,5 +1,6 @@
 import type { EventCategory } from "../data/types";
-import { categoryColor } from "../theme/tokens";
+import { useI18n } from "../i18n/i18n";
+import { categoryColor, vitalColor } from "../theme/tokens";
 import { CATEGORY_ORDER } from "../data/categories";
 import { v as tk } from "../theme/vars";
 import { CategoryIcon } from "./CategoryIcon";
@@ -55,11 +56,9 @@ const CAT_LABEL: Record<EventCategory, string> = {
 const SPAN_CATS = new Set<EventCategory>(["diagnosis", "medication"]);
 const POINT_ORDER = CATEGORY_ORDER.filter((c) => !SPAN_CATS.has(c));
 
-const VIEW_W = 1160;
 const PADL = 14;
 const PADR = 16;
 const LGUT = 86; // left gutter reserved for lane names
-const PLOT = VIEW_W - PADL - PADR - LGUT;
 const X0 = PADL + LGUT; // where the time axis starts
 const TOP = 28;
 const AXIS = 24;
@@ -106,9 +105,17 @@ interface Props {
   todayYr: number;
   openEvent: (id: string) => void;
   selectedEventId: string | null;
+  /** Measured pixel width of the container → the SVG renders 1:1 (expands, not zooms). */
+  width: number;
+  /** Title fragment of a vital channel hovered in the masthead → matching lab dots light up. */
+  highlightLabel?: string | null;
 }
 
-export function FocusDetail({ spans, points, win, todayYr, openEvent, selectedEventId }: Props) {
+export function FocusDetail({ spans, points, win, todayYr, openEvent, selectedEventId, width, highlightLabel }: Props) {
+  const { t } = useI18n();
+  const VIEW_W = width;
+  const PLOT = VIEW_W - PADL - PADR - LGUT; // time-axis width in px (1:1 with the container)
+  const hotKey = highlightLabel?.toLowerCase() ?? null;
   const winYrs = win.e - win.s;
   const pxD = (y: number) => X0 + ((clamp(y, win.s, win.e) - win.s) / (winYrs || 1)) * PLOT;
   const truncate = (s: string, w: number) => {
@@ -182,7 +189,7 @@ export function FocusDetail({ spans, points, win, todayYr, openEvent, selectedEv
         </filter>
       </defs>
       <text x={PADL} y={15} className={styles.dtHeader}>
-        IN DETAIL · {Math.round(win.s)}–{Math.round(win.e)}
+        {t("IN DETAIL · {from}–{to}", { from: Math.round(win.s), to: Math.round(win.e) })}
       </text>
       {dTicks.map((yr) => (
         <g key={`dt${yr}`}>
@@ -192,6 +199,18 @@ export function FocusDetail({ spans, points, win, todayYr, openEvent, selectedEv
           </text>
         </g>
       ))}
+
+      {/* live "now" sweep — the present moment, in ECG green (the monitor metaphor) */}
+      {todayYr > win.s && todayYr <= win.e + 0.001 && (
+        <g pointerEvents="none">
+          <line x1={pxD(todayYr)} x2={pxD(todayYr)} y1={TOP - 11} y2={H - AXIS + 6} stroke={vitalColor.ecg} strokeWidth={1.4} opacity={0.85} />
+          <circle cx={pxD(todayYr)} cy={TOP - 11} r={3} className={styles.nowPing} fill={vitalColor.ecg} />
+          <circle cx={pxD(todayYr)} cy={TOP - 11} r={3} fill={vitalColor.ecg} />
+          <text x={pxD(todayYr) - 5} y={TOP - 7} textAnchor="end" className={styles.nowLabel}>
+            {t("NOW")}
+          </text>
+        </g>
+      )}
 
       {rows.map((row) => {
         if (row.kind === "span") {
@@ -296,13 +315,15 @@ export function FocusDetail({ spans, points, win, todayYr, openEvent, selectedEv
             <line x1={X0} x2={X0} y1={row.y} y2={row.y + row.h} stroke={tk.divider} strokeWidth={1} />
             <CategoryIcon cat={row.cat} x={PADL} y={row.y + row.h / 2 - 7} size={14} color={categoryColor[row.cat]} />
             <text x={PADL + 19} y={row.y + row.h / 2 + 3.5} className={styles.laneLabel}>
-              {CAT_LABEL[row.cat]}
+              {t(CAT_LABEL[row.cat])}
             </text>
             {row.items.map((it) => {
               const cy = rowY(it.lvl);
               const sel = it.p.id === selectedEventId;
+              const hot = hotKey != null && it.p.t.toLowerCase().includes(hotKey);
+              const dimmed = hotKey != null && !hot;
               return (
-                <g key={it.p.id} className={styles.mark} onClick={() => openEvent(it.p.id)}>
+                <g key={it.p.id} className={styles.mark} onClick={() => openEvent(it.p.id)} opacity={dimmed ? 0.3 : 1}>
                   {/* light-grey chip behind the whole icon + label (also the click target) */}
                   <rect
                     x={it.boxL}
@@ -310,7 +331,7 @@ export function FocusDetail({ spans, points, win, todayYr, openEvent, selectedEv
                     width={it.boxR - it.boxL}
                     height={LEVEL_H - 2}
                     rx={4}
-                    className={sel ? styles.evtBoxSel : styles.evtBox}
+                    className={sel ? styles.evtBoxSel : hot ? styles.evtBoxHot : styles.evtBox}
                   >
                     <title>{`${it.p.t} · ${it.p.y.toFixed(1)} · ${CAT_LABEL[it.p.cat]}`}</title>
                   </rect>
@@ -327,7 +348,7 @@ export function FocusDetail({ spans, points, win, todayYr, openEvent, selectedEv
 
       {rows.length === 0 && (
         <text x={VIEW_W / 2} y={TOP + SPAN_ROW} textAnchor="middle" className={styles.empty}>
-          No events in this window — drag the blue box to a period with activity.
+          {t("No events in this window — drag the blue box to a period with activity.")}
         </text>
       )}
     </svg>

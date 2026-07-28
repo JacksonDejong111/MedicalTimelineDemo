@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { useDashboard } from "../state/DashboardContext";
+import { useI18n } from "../i18n/i18n";
 import { ageFromDob } from "../data/derive";
 import type { Sex } from "../data/types";
 import { eventsForPatient, encountersForPatient } from "../fixtures";
@@ -33,11 +34,12 @@ const initials = (name: string): string =>
     .map((w) => w[0])
     .slice(0, 2)
     .join("");
-const fmt = (ms: number) => new Date(ms).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+const fmt = (ms: number, lang: string) => new Date(ms).toLocaleDateString(lang === "es" ? "es-ES" : "en-US", { month: "short", day: "numeric", year: "numeric" });
 
 /** The sidebar is a work queue — "who needs me", not "show me Margaret". */
 export function PatientList() {
   const { patients, selectedPatientId, selectPatient } = useDashboard();
+  const { t, lang } = useI18n();
   const [query, setQuery] = useState("");
   const [sex, setSex] = useState<"all" | Sex>("all");
   const [band, setBand] = useState<AgeBand>("all");
@@ -108,19 +110,19 @@ export function PatientList() {
           <span className={styles.logoV} />
           <span className={styles.logoH} />
         </span>
-        <span className={styles.brandWord}>Patient Timeline</span>
+        <span className={styles.brandWord}>{t("Patient Timeline")}</span>
       </div>
 
       <div className={styles.controls}>
         <input
           className={styles.search}
-          placeholder="Search name, condition, medication"
+          placeholder={t("Search name, condition, medication")}
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           aria-label="Search patients"
         />
         <div className={styles.sortRow}>
-          <span className={styles.sortLabel}>Sort</span>
+          <span className={styles.sortLabel}>{t("Sort")}</span>
           <select
             className={styles.sortSelect}
             value={sort}
@@ -129,7 +131,7 @@ export function PatientList() {
           >
             {SORTS.map((s) => (
               <option key={s.id} value={s.id}>
-                {s.label}
+                {t(s.label)}
               </option>
             ))}
           </select>
@@ -143,7 +145,7 @@ export function PatientList() {
               aria-pressed={chips[c.id]}
               onClick={() => toggleChip(c.id)}
             >
-              {c.label}
+              {t(c.label)}
             </button>
           ))}
         </div>
@@ -156,7 +158,7 @@ export function PatientList() {
               aria-pressed={sex === s}
               onClick={() => setSex(s)}
             >
-              {s === "all" ? "All" : s === "female" ? "Female" : "Male"}
+              {s === "all" ? t("All") : s === "female" ? t("Female") : t("Male")}
             </button>
           ))}
         </div>
@@ -169,15 +171,13 @@ export function PatientList() {
               aria-pressed={band === b.id}
               onClick={() => setBand(b.id)}
             >
-              {b.label}
+              {t(b.label)}
             </button>
           ))}
         </div>
       </div>
 
-      <div className={styles.count}>
-        {shown.length} patient{shown.length !== 1 ? "s" : ""}
-      </div>
+      <div className={styles.count}>{t(shown.length === 1 ? "{n} patient" : "{n} patients", { n: shown.length })}</div>
 
       <div className={styles.list} role="listbox" aria-label="Patients" tabIndex={0} onKeyDown={onKeyNav}>
         {shown.map((p) => {
@@ -206,14 +206,14 @@ export function PatientList() {
                   {ageFromDob(p.dob)} · {p.sex === "female" ? "F" : "M"} · {p.conditions[0]}
                 </span>
                 <span className={styles.queueMeta}>
-                  {md.recentlyDischarged && <span className={styles.tagDischarge}>Discharged</span>}
-                  <span>Seen {md.lastSeenMs ? fmt(md.lastSeenMs) : "—"}</span>
+                  {md.recentlyDischarged && <span className={styles.tagDischarge}>{t("Discharged")}</span>}
+                  <span>{t("Seen {date}", { date: md.lastSeenMs ? fmt(md.lastSeenMs, lang) : "—" })}</span>
                 </span>
               </span>
             </button>
           );
         })}
-        {shown.length === 0 && <div className={styles.none}>No patients match.</div>}
+        {shown.length === 0 && <div className={styles.none}>{t("No patients match.")}</div>}
       </div>
     </div>
   );
