@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { useDashboard } from "../state/DashboardContext";
 import { useI18n } from "../i18n/i18n";
+import { Button } from "@astryxdesign/core/Button";
+import { Badge } from "@astryxdesign/core/Badge";
 import { CATEGORY_META } from "../data/categories";
 import { BODY_REGION_LABEL } from "../data/bodyRegions";
 import { editPolicy, ACTION_LABEL, type EditAction } from "../data/editPolicy";
@@ -112,11 +114,11 @@ export function DetailPanel() {
               {meta.label}
             </span>
             {flagged ? (
-              <span className={styles.statusDanger}>{tr("Entered in error")}</span>
+              <Badge variant="error" label={tr("Entered in error")} />
             ) : resolved ? (
-              <span className={styles.statusBadge}>{tr("Resolved")}</span>
+              <Badge variant="success" label={tr("Resolved")} />
             ) : discontinued ? (
-              <span className={styles.statusBadge}>{tr("Discontinued")}</span>
+              <Badge variant="neutral" label={tr("Discontinued")} />
             ) : null}
             <button
               ref={closeRef}
@@ -218,33 +220,29 @@ export function DetailPanel() {
                     onChange={(e) => setText(e.target.value)}
                   />
                   <div className={styles.actionFormBtns}>
-                    <button type="button" className={styles.actionCancel} onClick={() => setForm(null)}>
-                      {tr("Cancel")}
-                    </button>
-                    <button
-                      type="button"
-                      className={form.danger ? styles.actionSaveDanger : styles.actionSave}
-                      disabled={!text.trim()}
+                    <Button label={tr("Cancel")} variant="ghost" size="sm" onClick={() => setForm(null)} />
+                    <Button
+                      label={form.kind === "annotate" ? tr("Save annotation") : form.kind === "amend" ? tr("Save amendment") : tr("Confirm · {btn}", { btn: tr(form.btn) })}
+                      variant={form.danger ? "destructive" : "primary"}
+                      size="sm"
+                      isDisabled={!text.trim()}
                       onClick={save}
-                    >
-                      {form.kind === "annotate" ? tr("Save annotation") : form.kind === "amend" ? tr("Save amendment") : tr("Confirm · {btn}", { btn: tr(form.btn) })}
-                    </button>
+                    />
                   </div>
                 </div>
               ) : (
                 <div className={styles.actionRow}>
                   {actions.map((a) => (
-                    <button
+                    <Button
                       key={a.kind}
-                      type="button"
-                      className={a.danger ? styles.actionBtnDanger : styles.actionBtn}
+                      label={tr(a.btn)}
+                      variant={a.danger ? "destructive" : "secondary"}
+                      size="sm"
                       onClick={() => {
                         setForm(a);
                         setText("");
                       }}
-                    >
-                      {tr(a.btn)}
-                    </button>
+                    />
                   ))}
                 </div>
               )}
