@@ -24,10 +24,15 @@ body {
   text-rendering: optimizeLegibility;
 }
 
-/* Full-viewport dashboard: the app shell owns overflow, the page never scrolls. */
+/* Full-viewport dashboard: the app shell owns overflow, the page never scrolls.
+   `zoom` sets the default UI density (like a built-in browser zoom-out): the layout reflows to fit
+   more, so widths/heights are divided by the scale to still fill the viewport exactly. */
 #root {
-  height: 100vh;
-  height: 100dvh;
+  --ui-scale: 0.67;
+  zoom: var(--ui-scale);
+  width: calc(100vw / var(--ui-scale));
+  height: calc(100vh / var(--ui-scale));
+  height: calc(100dvh / var(--ui-scale));
   overflow: hidden;
 }
 
