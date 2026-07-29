@@ -157,8 +157,14 @@ export function FocusDetail({ spans, points, win, todayYr, openEvent, selectedEv
   }
 
   const rows: LaidRow[] = [];
+  // group consecutive same-category span bars (diagnoses, then medications) so each group gets ONE
+  // left-gutter category indicator — the same icon+label the point lanes carry.
+  const spanGroups: { cat: EventCategory; y: number; h: number }[] = [];
   let y = topPad;
   for (const sp of winSpans) {
+    const g = spanGroups[spanGroups.length - 1];
+    if (g && g.cat === sp.cat) g.h += SPAN_ROW;
+    else spanGroups.push({ cat: sp.cat, y, h: SPAN_ROW });
     rows.push({ kind: "span", sp, y, h: SPAN_ROW });
     y += SPAN_ROW;
   }
@@ -257,6 +263,19 @@ export function FocusDetail({ spans, points, win, todayYr, openEvent, selectedEv
               {yr}
             </text>
           )}
+        </g>
+      ))}
+
+      {/* left-gutter category indicators for the span bars (Diagnoses / Medications) — the same faint
+          lane + icon + label the point lanes carry; drawn behind the bars. */}
+      {spanGroups.map((g) => (
+        <g key={`sg-${g.cat}-${Math.round(g.y)}`} pointerEvents="none">
+          <rect x={0} y={g.y} width={VIEW_W} height={g.h} fill={tk.inset} opacity={0.35} />
+          <line x1={X0} x2={X0} y1={g.y} y2={g.y + g.h} stroke={tk.divider} strokeWidth={1} />
+          <CategoryIcon cat={g.cat} x={PADL} y={g.y + g.h / 2 - 7} size={14} color={categoryColor[g.cat]} />
+          <text x={PADL + 19} y={g.y + g.h / 2 + 3.5} className={styles.laneLabel}>
+            {t(CAT_LABEL[g.cat])}
+          </text>
         </g>
       ))}
 
