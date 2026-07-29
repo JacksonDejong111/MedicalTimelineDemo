@@ -1,6 +1,7 @@
+import { useState } from "react";
 import type { EventCategory } from "../data/types";
 import { useI18n } from "../i18n/i18n";
-import { categoryColor, vitalColor } from "../theme/tokens";
+import { categoryColor } from "../theme/tokens";
 import { CATEGORY_ORDER } from "../data/categories";
 import { v as tk } from "../theme/vars";
 import { CategoryIcon } from "./CategoryIcon";
@@ -72,6 +73,10 @@ const CHAR_W = 6.3; // ~px per label char at 11px
 const LEVEL_H = 18; // height of one packed row (dot + label)
 const BOX_PAD = 9; // min horizontal gap between two boxes on the same row
 const LANE_VPAD = 6;
+// clustering: dense point events merge into one expandable cell
+const MERGE_MAX_CHARS = 22; // cap on a merged cell's summary label
+const EXP_ITEM_H = 18; // row height inside an expanded cluster
+const EXP_PAD = 8; // bottom padding under an expanded cluster's list
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 
 /** Mix a #rrggbb hex toward white (t>0) or black (t<0) by |t|. Used for bar gradients + borders. */
@@ -86,17 +91,22 @@ const shade = (hex: string, t: number) => {
 };
 const SPAN_BORDER = (cat: EventCategory) => shade(categoryColor[cat], -0.3);
 
-interface Boxed {
-  p: DPoint;
-  dx: number;
+/** One placed cell in a point-lane: a single event, or a MERGED cluster of nearby events. */
+interface ClusterBox {
+  key: string;
+  cat: EventCategory;
+  events: DPoint[]; // 1 = single event, ≥2 = merged
+  merged: boolean;
+  cx: number; // marker x (cluster centroid)
   right: boolean; // label to the right of the dot?
   boxL: number;
   boxR: number;
+  label: string; // single: the title; merged: the distinct titles, joined + truncated
   lvl: number;
 }
 type LaidRow =
   | { kind: "span"; sp: DSpan; y: number; h: number }
-  | { kind: "lane"; cat: EventCategory; items: Boxed[]; y: number; h: number };
+  | { kind: "lane"; cat: EventCategory; clusters: ClusterBox[]; nLevels: number; y: number; h: number };
 
 interface Props {
   spans: DSpan[];
@@ -109,10 +119,24 @@ interface Props {
   width: number;
   /** Title fragment of a vital channel hovered in the masthead → matching lab dots light up. */
   highlightLabel?: string | null;
+  /** Bare band: drop the "IN DETAIL" header + bottom year axis (the shared age ruler carries those),
+   *  so this instance is just a clean strip of events. Used for the split points/spans bands. */
+  bare?: boolean;
 }
 
-export function FocusDetail({ spans, points, win, todayYr, openEvent, selectedEventId, width, highlightLabel }: Props) {
+export function FocusDetail({ spans, points, win, todayYr, openEvent, selectedEventId, width, highlightLabel, bare }: Props) {
   const { t } = useI18n();
+  // which merged clusters are expanded into their vertical list (keyed by cluster key)
+  const [expanded, setExpanded] = useState<Set<string>>(() => new Set());
+  const toggleCluster = (key: string) =>
+    setExpanded((prev) => {
+      const next = new Set(prev);
+      if (next.has(key)) next.delete(key);
+      else next.add(key);
+      return next;
+    });
+  const topPad = bare ? 10 : TOP;
+  const botPad = bare ? 10 : AXIS;
   const VIEW_W = width;
   const PLOT = VIEW_W - PADL - PADR - LGUT; // time-axis width in px (1:1 with the container)
   const hotKey = highlightLabel?.toLowerCase() ?? null;
@@ -133,7 +157,7 @@ export function FocusDetail({ spans, points, win, todayYr, openEvent, selectedEv
   }
 
   const rows: LaidRow[] = [];
-  let y = TOP;
+  let y = topPad;
   for (const sp of winSpans) {
     rows.push({ kind: "span", sp, y, h: SPAN_ROW });
     y += SPAN_ROW;
@@ -141,21 +165,51 @@ export function FocusDetail({ spans, points, win, todayYr, openEvent, selectedEv
   for (const cat of POINT_ORDER) {
     const pts = byCat.get(cat);
     if (!pts) continue;
-    const items: Boxed[] = pts.map((p) => {
-      const dx = pxD(p.y);
-      const lw = p.t.length * CHAR_W;
-      const right = dx + DOT_GAP + lw <= X0 + PLOT - 2; // does the label fit to the right?
+    // 1) MERGE: walk events left→right; if the previous label would collide with this dot, they join
+    //    the same cluster (so when the window widens and events pile up, they stack into one cell).
+    const withX = pts.map((p) => ({ p, dx: pxD(p.y), lw: p.t.length * CHAR_W })).sort((a, b) => a.dx - b.dx);
+    const raw: { key: string; events: DPoint[]; dxs: number[]; lastDx: number; lastLw: number }[] = [];
+    for (const it of withX) {
+      const last = raw[raw.length - 1];
+      if (last && it.dx - DOT_R < last.lastDx + DOT_GAP + last.lastLw + BOX_PAD) {
+        last.events.push(it.p);
+        last.dxs.push(it.dx);
+        last.lastDx = it.dx;
+        last.lastLw = it.lw;
+      } else {
+        raw.push({ key: `${cat}-${it.p.id}`, events: [it.p], dxs: [it.dx], lastDx: it.dx, lastLw: it.lw });
+      }
+    }
+    // 2) place each cluster as a box (single = full title; merged = distinct titles joined + a count)
+    const clusters: ClusterBox[] = raw.map((c) => {
+      const cx = (c.dxs[0] + c.dxs[c.dxs.length - 1]) / 2;
+      const merged = c.events.length > 1;
+      let label: string;
+      let lw: number;
+      if (merged) {
+        const uniq = [...new Set(c.events.map((e) => e.t))].join(" · ");
+        label = uniq.length > MERGE_MAX_CHARS ? uniq.slice(0, MERGE_MAX_CHARS - 1) + "…" : uniq;
+        lw = label.length * CHAR_W + 22; // + the count badge
+      } else {
+        label = c.events[0].t;
+        lw = label.length * CHAR_W;
+      }
+      const right = cx + DOT_GAP + lw <= X0 + PLOT - 2;
       return {
-        p,
-        dx,
+        key: c.key,
+        cat,
+        events: c.events,
+        merged,
+        cx,
         right,
-        boxL: right ? dx - DOT_R - 2 : dx - DOT_GAP - lw - 2,
-        boxR: right ? dx + DOT_GAP + lw + 2 : dx + DOT_R + 2,
+        label,
+        boxL: right ? cx - DOT_R - 2 : cx - DOT_GAP - lw - 2,
+        boxR: right ? cx + DOT_GAP + lw + 2 : cx + DOT_R + 2,
         lvl: 0,
       };
     });
-    // pack the boxes into rows (greedy interval colouring by left edge)
-    const sorted = [...items].sort((a, b) => a.boxL - b.boxL);
+    // 3) pack cluster-boxes into rows (greedy interval colouring by left edge)
+    const sorted = [...clusters].sort((a, b) => a.boxL - b.boxL);
     const levelEnd: number[] = [];
     for (const it of sorted) {
       let lvl = 0;
@@ -164,11 +218,13 @@ export function FocusDetail({ spans, points, win, todayYr, openEvent, selectedEv
       it.lvl = lvl;
     }
     const nLevels = Math.max(1, levelEnd.length);
-    const h = LANE_VPAD * 2 + nLevels * LEVEL_H;
-    rows.push({ kind: "lane", cat, items, y, h });
+    // 4) any expanded cluster drops a vertical list below the packed rows → reserve that height
+    const expandH = clusters.reduce((m, c) => (expanded.has(c.key) ? Math.max(m, c.events.length * EXP_ITEM_H + EXP_PAD) : m), 0);
+    const h = LANE_VPAD * 2 + nLevels * LEVEL_H + expandH;
+    rows.push({ kind: "lane", cat, clusters, nLevels, y, h });
     y += h;
   }
-  const H = Math.max(TOP + AXIS + SPAN_ROW, y + AXIS);
+  const H = bare ? Math.max(topPad + SPAN_ROW - 6, y + botPad) : Math.max(TOP + AXIS + SPAN_ROW, y + AXIS);
 
   const dTicks: number[] = [];
   for (let yr = Math.ceil(win.s); yr <= win.e + 0.001; yr++) dTicks.push(yr);
@@ -188,36 +244,28 @@ export function FocusDetail({ spans, points, win, todayYr, openEvent, selectedEv
           <feDropShadow dx="0" dy="1" stdDeviation="0.9" floodColor="#0b1220" floodOpacity="0.26" />
         </filter>
       </defs>
-      <text x={PADL} y={15} className={styles.dtHeader}>
-        {t("IN DETAIL · {from}–{to}", { from: Math.round(win.s), to: Math.round(win.e) })}
-      </text>
+      {!bare && (
+        <text x={PADL} y={15} className={styles.dtHeader}>
+          {t("IN DETAIL · {from}–{to}", { from: Math.round(win.s), to: Math.round(win.e) })}
+        </text>
+      )}
       {dTicks.map((yr) => (
         <g key={`dt${yr}`}>
-          <line x1={pxD(yr)} x2={pxD(yr)} y1={TOP - 6} y2={H - AXIS + 6} stroke={tk.divider} strokeWidth={1} shapeRendering="crispEdges" />
-          <text x={pxD(yr)} y={H - 8} textAnchor="middle" className={yr === todayYr ? styles.yearNow : styles.year}>
-            {yr}
-          </text>
+          <line x1={pxD(yr)} x2={pxD(yr)} y1={bare ? 2 : TOP - 6} y2={bare ? H - 2 : H - AXIS + 6} stroke={tk.divider} strokeWidth={1} shapeRendering="crispEdges" />
+          {!bare && (
+            <text x={pxD(yr)} y={H - 8} textAnchor="middle" className={yr === todayYr ? styles.yearNow : styles.year}>
+              {yr}
+            </text>
+          )}
         </g>
       ))}
-
-      {/* live "now" sweep — the present moment, in ECG green (the monitor metaphor) */}
-      {todayYr > win.s && todayYr <= win.e + 0.001 && (
-        <g pointerEvents="none">
-          <line x1={pxD(todayYr)} x2={pxD(todayYr)} y1={TOP - 11} y2={H - AXIS + 6} stroke={vitalColor.ecg} strokeWidth={1.4} opacity={0.85} />
-          <circle cx={pxD(todayYr)} cy={TOP - 11} r={3} className={styles.nowPing} fill={vitalColor.ecg} />
-          <circle cx={pxD(todayYr)} cy={TOP - 11} r={3} fill={vitalColor.ecg} />
-          <text x={pxD(todayYr) - 5} y={TOP - 7} textAnchor="end" className={styles.nowLabel}>
-            {t("NOW")}
-          </text>
-        </g>
-      )}
 
       {rows.map((row) => {
         if (row.kind === "span") {
           const sp = row.sp;
           const mid = row.y + row.h / 2;
           const x0 = pxD(Math.max(sp.s, win.s));
-          const w = Math.max(3, pxD(Math.min(sp.e, win.e)) - x0);
+          const w = Math.max(3, pxD(sp.ongoing ? win.e : Math.min(sp.e, win.e)) - x0);
           const sel = sp.id === selectedEventId;
           // ── medication with dose changes → ONE continuous bar, segmented + change markers ──
           if (sp.segments && sp.segments.length > 1) {
@@ -226,7 +274,7 @@ export function FocusDetail({ spans, points, win, todayYr, openEvent, selectedEv
               <g key={sp.id}>
                 {segs.map((g, i) => {
                   const gx0 = pxD(Math.max(g.s, win.s));
-                  const gw = Math.max(2, pxD(Math.min(g.e, win.e)) - gx0);
+                  const gw = Math.max(2, pxD(g.ongoing ? win.e : Math.min(g.e, win.e)) - gx0);
                   const first = i === 0;
                   const gsel = g.id === selectedEventId;
                   const label = first ? `${sp.t} ${g.dose}` : g.dose;
@@ -307,8 +355,10 @@ export function FocusDetail({ spans, points, win, todayYr, openEvent, selectedEv
             </g>
           );
         }
-        // point-event lane: each icon+label is one packed, non-overlapping box on a light-grey chip
+        // point-event lane — clusters: single events render as a chip; dense ones MERGE into one cell
+        // that expands (click) into a vertical list of its events, connected by a grey line.
         const rowY = (lvl: number) => row.y + LANE_VPAD + lvl * LEVEL_H + LEVEL_H / 2;
+        const stackTop = row.y + LANE_VPAD + row.nLevels * LEVEL_H + 4;
         return (
           <g key={`lane-${row.cat}`}>
             <rect x={0} y={row.y} width={VIEW_W} height={row.h} fill={tk.inset} opacity={0.35} />
@@ -317,28 +367,78 @@ export function FocusDetail({ spans, points, win, todayYr, openEvent, selectedEv
             <text x={PADL + 19} y={row.y + row.h / 2 + 3.5} className={styles.laneLabel}>
               {t(CAT_LABEL[row.cat])}
             </text>
-            {row.items.map((it) => {
-              const cy = rowY(it.lvl);
-              const sel = it.p.id === selectedEventId;
-              const hot = hotKey != null && it.p.t.toLowerCase().includes(hotKey);
+            {row.clusters.map((c) => {
+              const cy = rowY(c.lvl);
+              const color = categoryColor[c.cat];
+              const hot = hotKey != null && c.events.some((e) => e.t.toLowerCase().includes(hotKey));
               const dimmed = hotKey != null && !hot;
+
+              // ── single event ──
+              if (!c.merged) {
+                const p = c.events[0];
+                const sel = p.id === selectedEventId;
+                return (
+                  <g key={c.key} className={styles.mark} onClick={() => openEvent(p.id)} opacity={dimmed ? 0.3 : 1}>
+                    <rect x={c.boxL} y={cy - LEVEL_H / 2 + 1} width={c.boxR - c.boxL} height={LEVEL_H - 2} rx={4} className={sel ? styles.evtBoxSel : hot ? styles.evtBoxHot : styles.evtBox}>
+                      <title>{`${p.t} · ${p.y.toFixed(1)} · ${CAT_LABEL[p.cat]}`}</title>
+                    </rect>
+                    <CategoryIcon cat={p.cat} x={c.cx - ICON / 2} y={cy - ICON / 2} size={ICON} color={color} />
+                    <text x={c.right ? c.cx + DOT_GAP : c.cx - DOT_GAP} y={cy + 3.6} textAnchor={c.right ? "start" : "end"} className={styles.evtLabel}>
+                      {p.t}
+                    </text>
+                  </g>
+                );
+              }
+
+              // ── merged cluster cell (click to expand into its list) ──
+              const isOpen = expanded.has(c.key);
+              const selHere = c.events.some((e) => e.id === selectedEventId);
+              const labW = c.label.length * CHAR_W;
+              const labelX = c.right ? c.cx + DOT_GAP : c.cx - DOT_GAP;
+              const badgeCx = c.right ? c.cx + DOT_GAP + labW + 9 : c.cx - DOT_GAP - labW - 9;
+              const expLeft = c.cx > X0 + PLOT * 0.6; // expanded list flips leftward near the right edge (where future clusters sit)
               return (
-                <g key={it.p.id} className={styles.mark} onClick={() => openEvent(it.p.id)} opacity={dimmed ? 0.3 : 1}>
-                  {/* light-grey chip behind the whole icon + label (also the click target) */}
-                  <rect
-                    x={it.boxL}
-                    y={cy - LEVEL_H / 2 + 1}
-                    width={it.boxR - it.boxL}
-                    height={LEVEL_H - 2}
-                    rx={4}
-                    className={sel ? styles.evtBoxSel : hot ? styles.evtBoxHot : styles.evtBox}
-                  >
-                    <title>{`${it.p.t} · ${it.p.y.toFixed(1)} · ${CAT_LABEL[it.p.cat]}`}</title>
-                  </rect>
-                  <CategoryIcon cat={it.p.cat} x={it.dx - ICON / 2} y={cy - ICON / 2} size={ICON} color={categoryColor[it.p.cat]} />
-                  <text x={it.right ? it.dx + DOT_GAP : it.dx - DOT_GAP} y={cy + 3.6} textAnchor={it.right ? "start" : "end"} className={styles.evtLabel}>
-                    {it.p.t}
-                  </text>
+                <g key={c.key} opacity={dimmed ? 0.35 : 1}>
+                  <g className={styles.mark} onClick={() => toggleCluster(c.key)}>
+                    <rect x={c.boxL} y={cy - LEVEL_H / 2 + 1} width={c.boxR - c.boxL} height={LEVEL_H - 2} rx={4} className={isOpen ? styles.evtBoxMergedOn : selHere ? styles.evtBoxSel : styles.evtBoxMerged}>
+                      <title>{c.events.map((e) => e.t).join(", ")}</title>
+                    </rect>
+                    <CategoryIcon cat={c.cat} x={c.cx - ICON / 2} y={cy - ICON / 2} size={ICON} color={color} />
+                    <text x={labelX} y={cy + 3.6} textAnchor={c.right ? "start" : "end"} className={styles.evtLabel}>
+                      {c.label}
+                    </text>
+                    <rect x={badgeCx - 8} y={cy - 7} width={16} height={14} rx={7} className={styles.evtCountBg} />
+                    <text x={badgeCx} y={cy + 3.4} textAnchor="middle" className={styles.evtCount}>
+                      {c.events.length}
+                    </text>
+                  </g>
+                  {isOpen && (
+                    <g>
+                      <line
+                        x1={c.cx}
+                        x2={c.cx}
+                        y1={cy + LEVEL_H / 2 - 1}
+                        y2={stackTop + (c.events.length - 1) * EXP_ITEM_H + EXP_ITEM_H / 2}
+                        className={styles.expLine}
+                      />
+                      {c.events.map((ev, i) => {
+                        const iy = stackTop + i * EXP_ITEM_H + EXP_ITEM_H / 2;
+                        const esel = ev.id === selectedEventId;
+                        const rectW = expLeft ? Math.min(300, c.cx - X0 + 5) : Math.min(300, X0 + PLOT - c.cx + 5);
+                        const rectX = expLeft ? c.cx + 5 - rectW : c.cx - 5;
+                        return (
+                          <g key={ev.id} className={styles.mark} onClick={() => openEvent(ev.id)}>
+                            <rect x={rectX} y={iy - EXP_ITEM_H / 2 + 1} width={rectW} height={EXP_ITEM_H - 2} rx={3} className={esel ? styles.evtBoxSel : styles.expRow} />
+                            <circle cx={c.cx} cy={iy} r={3} fill={color} />
+                            <text x={expLeft ? c.cx - 10 : c.cx + 10} y={iy + 3.4} textAnchor={expLeft ? "end" : "start"} className={styles.expLabel}>
+                              {ev.t}
+                              <tspan className={styles.expYear}> · {Math.floor(ev.y)}</tspan>
+                            </text>
+                          </g>
+                        );
+                      })}
+                    </g>
+                  )}
                 </g>
               );
             })}

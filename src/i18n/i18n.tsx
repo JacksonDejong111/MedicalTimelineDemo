@@ -64,14 +64,33 @@ const ES: Record<string, string> = {
 
   // ── focus timeline ──
   Timeline: "Cronología",
-  "Recent focus + minimap": "Enfoque reciente + minimapa",
-  "The window below shows {years} years in detail ({from}–{to}). Drag the blue box on the minimap to move it; drag its edges to widen the range.":
-    "La ventana inferior muestra {years} años en detalle ({from}–{to}). Arrastra el recuadro azul en el minimapa para moverlo; arrastra sus bordes para ampliar el rango.",
+  "Recent focus + age ruler": "Enfoque reciente + regla de edad",
+  "{years} years in view ({from}–{to}) · scroll to zoom": "{years} años a la vista ({from}–{to}) · desplázate para hacer zoom",
   "IN DETAIL · {from}–{to}": "EN DETALLE · {from}–{to}",
   "WHOLE LIFE · drag to focus": "VIDA COMPLETA · arrastra para enfocar",
+  Age: "Edad",
+  Year: "Año",
+  now: "ahora",
   NOW: "AHORA",
   "No events in this window — drag the blue box to a period with activity.":
     "Sin eventos en esta ventana — arrastra el recuadro azul a un periodo con actividad.",
+
+  // ── register (table) view ──
+  "Timeline view": "Vista de cronología",
+  Chart: "Gráfico",
+  Register: "Registro",
+  "Sortable register": "Registro ordenable",
+  "Sort by any column, or find anything with your browser's Ctrl-F. The last column shows where in life each row sits.":
+    "Ordena por cualquier columna, o busca con Ctrl-F del navegador. La última columna muestra en qué punto de la vida está cada fila.",
+  "{n} events": "{n} eventos",
+  Date: "Fecha",
+  Type: "Tipo",
+  Event: "Evento",
+  "Result / Status": "Resultado / Estado",
+  "In life": "En la vida",
+  Scheduled: "Programado",
+  Due: "Pendiente",
+  "No events match the current filters.": "Ningún evento coincide con los filtros actuales.",
 
   // ── summary panel ──
   Blood: "Sangre",

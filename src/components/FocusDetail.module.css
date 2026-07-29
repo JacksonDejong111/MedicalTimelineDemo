@@ -82,6 +82,53 @@
   stroke-width: 1.5;
 }
 
+/* ── merged cluster cell (dense point events collapsed into one, click to expand) ── */
+.evtBoxMerged {
+  fill: color-mix(in srgb, var(--primary) 8%, var(--surface));
+  stroke: color-mix(in srgb, var(--primary) 40%, var(--border));
+  stroke-width: 1;
+}
+.mark:hover .evtBoxMerged {
+  fill: color-mix(in srgb, var(--primary) 14%, var(--surface));
+  stroke: var(--primary);
+}
+.evtBoxMergedOn {
+  fill: color-mix(in srgb, var(--primary) 16%, var(--surface));
+  stroke: var(--primary);
+  stroke-width: 1.4;
+}
+.evtCountBg {
+  fill: var(--primary);
+  pointer-events: none;
+}
+.evtCount {
+  fill: var(--on-primary);
+  font: 700 9.5px var(--mono);
+  pointer-events: none;
+}
+/* the expanded vertical list + its grey connector line */
+.expLine {
+  stroke: var(--border-strong);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+.expRow {
+  fill: transparent;
+}
+.mark:hover .expRow {
+  fill: color-mix(in srgb, var(--text-muted) 12%, var(--surface));
+}
+.expLabel {
+  fill: var(--ink);
+  font: 500 11px var(--sans);
+  pointer-events: none;
+}
+.expYear {
+  fill: var(--text-faint);
+  font-weight: 500;
+}
+
 /* ── acquire-signal: the plot wipes in left→right like a monitor sweep (only on (re)mount) ── */
 @media (prefers-reduced-motion: no-preference) {
   .svg {

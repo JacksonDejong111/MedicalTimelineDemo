@@ -6,6 +6,8 @@ import { PatientList } from "./PatientList";
 import { Masthead } from "./Masthead";
 import { FilterBar } from "./FilterBar";
 import { FocusTimeline } from "./FocusTimeline";
+import { RegisterView } from "./RegisterView";
+import type { TimelineView } from "./ViewToggle";
 import { AiBrief } from "./AiBrief";
 import { AllergyBanner } from "./AllergyBanner";
 import { SummaryPanel } from "./SummaryPanel";
@@ -20,6 +22,7 @@ import styles from "./AppShell.module.css";
 export function AppShell() {
   const [summaryOpen, setSummaryOpen] = useState(true);
   const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [timelineView, setTimelineView] = useState<TimelineView>("chart");
   const [theme, setThemeState] = useState<Theme>(() => getTheme());
   const toggleTheme = () => {
     const next: Theme = theme === "dark" ? "light" : "dark";
@@ -48,7 +51,11 @@ export function AppShell() {
         <AiBrief />
         <div className={styles.stage}>
           <div className={styles.timelineWrap}>
-            <FocusTimeline />
+            {timelineView === "chart" ? (
+              <FocusTimeline view={timelineView} onView={setTimelineView} />
+            ) : (
+              <RegisterView view={timelineView} onView={setTimelineView} />
+            )}
           </div>
           {summaryOpen && <SummaryPanel onClose={() => setSummaryOpen(false)} />}
         </div>
