@@ -1,0 +1,20 @@
+{
+  "name": "@mt/core",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Shared core for the Medical Timeline apps: data, state, timeline, i18n, theme + all UI components. Consumed as source by each brand app.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./global.css": "./src/theme/global.css"
+  },
+  "dependencies": {
+    "@astryxdesign/core": "^0.1.9",
+    "@astryxdesign/theme-neutral": "^0.1.9",
+    "@stylexjs/stylex": "^0.19.0"
+  },
+  "peerDependencies": {
+    "react": "^19.2.8",
+    "react-dom": "^19.2.8"
+  }
+}

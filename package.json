@@ -1,25 +1,20 @@
 {
-  "name": "medical-timeline-demo",
+  "name": "medical-timeline",
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "description": "Patient medical-history timeline dashboard — front-end visual prototype (placeholder data).",
+  "description": "Patient medical-history timeline dashboard — monorepo: shared core + per-brand apps.",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
   "scripts": {
-    "dev": "vite",
-    "build": "tsc -b && vite build",
-    "preview": "vite preview",
-    "typecheck": "tsc -b --pretty"
-  },
-  "dependencies": {
-    "@astryxdesign/cli": "^0.1.9",
-    "@astryxdesign/core": "^0.1.9",
-    "@astryxdesign/theme-neutral": "^0.1.9",
-    "@stylexjs/stylex": "^0.19.0",
-    "react": "^19.2.8",
-    "react-dom": "^19.2.8"
+    "dev": "npm run dev -w @mt/base",
+    "build": "npm run build -w @mt/base",
+    "preview": "npm run preview -w @mt/base",
+    "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
-    "@stylexjs/rollup-plugin": "^0.19.0",
     "@types/react": "^19.2.17",
     "@types/react-dom": "^19.2.3",
     "@vitejs/plugin-react": "^4.3.4",

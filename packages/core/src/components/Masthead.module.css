@@ -1,0 +1,410 @@
+.masthead {
+  flex: none;
+  position: relative;
+  overflow: hidden;
+  padding: 7px 16px 9px;
+  /* A brand may replace the whole header with a solid brand block (--masthead-bg); otherwise the
+     default is the subtle instrument gradient. */
+  background: var(--masthead-bg, linear-gradient(180deg, color-mix(in srgb, var(--accent) 5%, var(--surface)), var(--surface)));
+  border-bottom: 1px solid var(--masthead-border, var(--border-strong));
+}
+/* the "live rail" — a hairline instrument accent along the very top edge (brand-tinted) */
+.masthead::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--brand-rail, var(--vital-ecg)), color-mix(in srgb, var(--brand-rail, var(--vital-ecg)) 28%, transparent) 38%, transparent 68%);
+  opacity: 0.85;
+}
+
+/* ── channel/eyebrow row ── */
+.top {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+.controls {
+  margin-left: auto;
+}
+/* collapse/expand the patient list */
+.sidebarToggle {
+  flex: none;
+  width: 26px;
+  height: 24px;
+  display: inline-grid;
+  place-items: center;
+  border: 1px solid var(--border-strong);
+  background: var(--inset);
+  color: var(--text-muted);
+  border-radius: var(--r-control);
+  font: 600 13px var(--mono);
+  line-height: 1;
+  cursor: pointer;
+}
+.sidebarToggle:hover {
+  color: var(--ink);
+  border-color: var(--accent);
+}
+.channel {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font: 600 9.5px var(--mono);
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--masthead-eyebrow, var(--text-faint));
+}
+.live {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--brand-rail, var(--vital-ecg));
+  box-shadow: 0 0 7px color-mix(in srgb, var(--brand-rail, var(--vital-ecg)) 75%, transparent);
+  animation: livePulse 2.4s ease-in-out infinite;
+}
+.rec {
+  margin-left: 4px;
+  padding-left: 10px;
+  border-left: 1px solid var(--masthead-divider, var(--divider));
+  color: var(--masthead-eyebrow, var(--text-disabled));
+  letter-spacing: 0.1em;
+}
+@keyframes livePulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.4;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .live {
+    animation: none;
+  }
+}
+
+/* ── controls ── */
+.controls {
+  display: inline-flex;
+  gap: 7px;
+}
+.iconBtn {
+  width: 30px;
+  height: 26px;
+  display: inline-grid;
+  place-items: center;
+  border: 1px solid var(--border-strong);
+  background: var(--inset);
+  color: var(--text-muted);
+  border-radius: var(--r-control);
+  font-size: 13px;
+  cursor: pointer;
+}
+.iconBtn:hover {
+  color: var(--ink);
+  border-color: var(--accent);
+}
+.langBtn {
+  min-width: 32px;
+  height: 26px;
+  padding: 0 7px;
+  display: inline-grid;
+  place-items: center;
+  border: 1px solid var(--border-strong);
+  background: var(--inset);
+  color: var(--text-muted);
+  border-radius: var(--r-control);
+  font: 700 10.5px var(--mono);
+  letter-spacing: 0.06em;
+  cursor: pointer;
+}
+.langBtn:hover {
+  color: var(--ink);
+  border-color: var(--accent);
+}
+.sum,
+.sumOn {
+  border: 1px solid var(--border-strong);
+  background: var(--inset);
+  color: var(--text-muted);
+  font: 600 11px var(--mono);
+  letter-spacing: 0.04em;
+  padding: 4px 12px;
+  border-radius: var(--r-control);
+  cursor: pointer;
+}
+.sumOn {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--on-primary);
+}
+.sum:hover {
+  border-color: var(--accent);
+  color: var(--ink);
+}
+
+/* ── readout row: identity + calibrated tiles ── */
+.readout {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: flex-end;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+.identity {
+  min-width: 190px;
+  flex: 0 1 auto;
+}
+.name {
+  margin: 0;
+  font: 600 27px/1.05 var(--sans);
+  letter-spacing: -0.015em;
+  color: var(--masthead-ink, var(--ink));
+}
+.idsub {
+  margin-top: 4px;
+  font: 500 12.5px var(--sans);
+  letter-spacing: 0.005em;
+  color: var(--masthead-sub, var(--text-muted));
+}
+
+.tiles {
+  display: flex;
+  align-items: stretch;
+  gap: 0;
+  flex-wrap: wrap;
+  margin-left: auto;
+}
+
+/* each tile reads as an instrument channel, divided by a hairline */
+.tile,
+.tileAlarm,
+.vtile {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 62px;
+  padding: 2px 16px;
+  border: none;
+  border-left: 1px solid var(--masthead-divider, var(--divider));
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+}
+.tiles > :first-child {
+  border-left: none;
+}
+.tile:hover,
+.tileAlarm:hover,
+.vtile:hover {
+  background: color-mix(in srgb, var(--hover) 70%, transparent);
+}
+/* a wider gap separating status tiles from the vital channels */
+.sep {
+  width: 10px;
+}
+
+.tLabel {
+  font: 600 9px var(--mono);
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--masthead-eyebrow, var(--text-faint));
+  white-space: nowrap;
+}
+.tNum {
+  font: 600 23px/1 var(--mono);
+  color: var(--masthead-ink, var(--ink));
+  font-variant-numeric: tabular-nums;
+}
+.tileAlarm .tLabel {
+  color: var(--vital-abp);
+}
+.tileAlarm .tNum {
+  color: var(--vital-abp);
+}
+
+/* vital channel tiles */
+.vtile {
+  min-width: 78px;
+}
+.vtile .tLabel {
+  color: var(--hue);
+}
+.vRow {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+}
+.vNum,
+.vNumAbn {
+  font: 600 21px/1 var(--mono);
+  color: var(--masthead-ink, var(--ink));
+  font-variant-numeric: tabular-nums;
+}
+.vNumAbn {
+  color: var(--abnormal);
+}
+.vUnit {
+  font: 500 9px var(--mono);
+  color: var(--masthead-eyebrow, var(--text-faint));
+  letter-spacing: 0.02em;
+}
+.trace {
+  display: block;
+  margin-top: 3px;
+}
+
+@media (max-width: 900px) {
+  .tiles {
+    margin-left: 0;
+  }
+  .name {
+    font-size: 22px;
+  }
+}
+
+/* ── ambient ECG baseline (decorative, behind the readout) ── */
+.ecg {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 200%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+}
+.ecg path {
+  stroke: var(--brand-rail, var(--vital-ecg));
+  opacity: 0.15;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ecg {
+    animation: ecgScroll 7s linear infinite;
+  }
+}
+@keyframes ecgScroll {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* time-travel indicator dot (amber, steady — distinct from the pulsing green LIVE dot) */
+.replayDot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--vital-resp);
+  box-shadow: 0 0 7px color-mix(in srgb, var(--vital-resp) 65%, transparent);
+}
+
+/* the "return to live" tile shown while replaying a past date */
+.tileLive {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 62px;
+  padding: 2px 16px;
+  border: none;
+  border-left: 1px solid var(--masthead-divider, var(--divider));
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+}
+.tileLive:hover {
+  background: color-mix(in srgb, var(--hover) 70%, transparent);
+}
+.tileLive .tLabel {
+  color: var(--vital-resp);
+}
+.tLiveNum {
+  font: 600 20px/1 var(--mono);
+  color: var(--brand-rail, var(--vital-ecg));
+  letter-spacing: 0.02em;
+}
+
+/* overdue alarm — a restrained background pulse while something is overdue */
+@media (prefers-reduced-motion: no-preference) {
+  .tileAlarm {
+    border-radius: var(--r-chip);
+    animation: alarmPulse 2.2s ease-in-out infinite;
+  }
+}
+@keyframes alarmPulse {
+  0%,
+  100% {
+    background: transparent;
+  }
+  50% {
+    background: color-mix(in srgb, var(--vital-abp) 12%, transparent);
+  }
+}
+
+/* ── acquire-signal entrance — replays on patient switch via the readout's key ── */
+@media (prefers-reduced-motion: no-preference) {
+  .name {
+    animation: nameIn 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+  .tiles > * {
+    animation: tileIn 0.42s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+  .tiles > :nth-child(1) {
+    animation-delay: 0.03s;
+  }
+  .tiles > :nth-child(2) {
+    animation-delay: 0.08s;
+  }
+  .tiles > :nth-child(3) {
+    animation-delay: 0.13s;
+  }
+  .tiles > :nth-child(5) {
+    animation-delay: 0.2s;
+  }
+  .tiles > :nth-child(6) {
+    animation-delay: 0.27s;
+  }
+  .tiles > :nth-child(7) {
+    animation-delay: 0.34s;
+  }
+  .trace polyline {
+    stroke-dasharray: 150;
+    animation: traceDraw 0.85s ease 0.2s both;
+  }
+}
+@keyframes nameIn {
+  from {
+    opacity: 0;
+    transform: translateX(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+@keyframes tileIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes traceDraw {
+  from {
+    stroke-dashoffset: 150;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}

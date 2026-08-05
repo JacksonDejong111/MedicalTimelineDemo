@@ -1,0 +1,19 @@
+{
+  "name": "@mt/getronics",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Getronics-branded skin of the Medical Timeline (black + neon green, Helvetica).",
+  "scripts": {
+    "dev": "vite --port 5175",
+    "build": "vite build",
+    "preview": "vite preview --port 5175"
+  },
+  "dependencies": {
+    "@mt/core": "*",
+    "@astryxdesign/core": "^0.1.9",
+    "@astryxdesign/theme-neutral": "^0.1.9",
+    "react": "^19.2.8",
+    "react-dom": "^19.2.8"
+  }
+}

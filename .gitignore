@@ -13,3 +13,10 @@ dist-ssr
 .idea
 .DS_Store
 Thumbs.db
+
+# Real patient data (PHI) — raw clinic exports. NEVER commit these.
+**/data/*.csv
+packages/core/src/data/*.csv
+packages/core/src/data/appointmentsListExport.csv
+packages/core/src/data/receipesListExport.csv
+packages/core/src/data/servicesListExport.csv

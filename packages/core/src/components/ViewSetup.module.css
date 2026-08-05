@@ -1,0 +1,88 @@
+/* absolute (NOT fixed — #root uses zoom, which breaks fixed) overlay inside .main */
+.overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: color-mix(in srgb, var(--ink) 34%, transparent);
+  backdrop-filter: blur(1.5px);
+}
+.card {
+  position: relative;
+  width: min(720px, 100%);
+  max-height: 92%;
+  overflow: auto;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  box-shadow: 0 16px 48px rgba(11, 18, 32, 0.3);
+  padding: 20px 22px 18px;
+}
+.head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+.title {
+  font: 700 18px var(--sans);
+  color: var(--ink);
+}
+.sub {
+  margin-top: 4px;
+  max-width: 56ch;
+  font: 400 13px var(--sans);
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+.x {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+.x:hover {
+  background: var(--inset);
+  color: var(--ink);
+}
+.section {
+  margin-top: 16px;
+}
+.sectionTitle {
+  margin-bottom: 8px;
+  font: 700 10.5px var(--mono);
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.chipRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 22px;
+  padding-top: 14px;
+  border-top: 1px solid var(--divider);
+}
+.count {
+  font: 500 12px var(--mono);
+  color: var(--text-muted);
+}
+.actions {
+  display: flex;
+  gap: 8px;
+}

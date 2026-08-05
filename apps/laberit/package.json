@@ -1,0 +1,19 @@
+{
+  "name": "@mt/laberit",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Läberit SINASUITE-branded skin of the Medical Timeline (dark navy + red, Roboto).",
+  "scripts": {
+    "dev": "vite --port 5176",
+    "build": "vite build",
+    "preview": "vite preview --port 5176"
+  },
+  "dependencies": {
+    "@mt/core": "*",
+    "@astryxdesign/core": "^0.1.9",
+    "@astryxdesign/theme-neutral": "^0.1.9",
+    "react": "^19.2.8",
+    "react-dom": "^19.2.8"
+  }
+}
