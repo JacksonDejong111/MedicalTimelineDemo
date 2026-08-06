@@ -22,7 +22,9 @@ export const brand: Brand = {
     "--primary-hover": "#000000",
     "--on-primary": "#ffffff",
     "--accent": "#02e600",
-    "--focus": "#02e600",
+    // focus ring is darkened to an accessible green (~4.5:1 on white; the neon #02e600 was ~1.4:1
+    // and invisible as a keyboard-focus indicator). The vivid neon stays for fills/bars/accents.
+    "--focus": "#0b8a0a",
     "--color-accent": "#111111",
     "--color-on-accent": "#ffffff",
     // canvas — bright, minimal, spacious (off-white like the site)

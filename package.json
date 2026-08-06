@@ -12,7 +12,12 @@
     "dev": "npm run dev -w @mt/base",
     "build": "npm run build -w @mt/base",
     "preview": "npm run preview -w @mt/base",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "build:base": "npm run build -w @mt/base",
+    "build:dedalus": "npm run build -w @mt/dedalus",
+    "build:getronics": "npm run build -w @mt/getronics",
+    "build:laberit": "npm run build -w @mt/laberit",
+    "build:all": "npm run build:base && npm run build:dedalus && npm run build:getronics && npm run build:laberit"
   },
   "devDependencies": {
     "@types/react": "^19.2.17",
