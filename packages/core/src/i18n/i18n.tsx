@@ -98,14 +98,14 @@ const ES: Record<string, string> = {
   Chart: "Gráfico",
   Register: "Registro",
   "Sortable register": "Registro ordenable",
-  "Sort by any column, or find anything with your browser's Ctrl-F. The last column shows where in life each row sits.":
-    "Ordena por cualquier columna, o busca con Ctrl-F del navegador. La última columna muestra en qué punto de la vida está cada fila.",
+  "Sort by any column, or find anything with your browser's Ctrl-F.":
+    "Ordena por cualquier columna, o busca con Ctrl-F del navegador.",
   "{n} events": "{n} eventos",
   Date: "Fecha",
   Type: "Tipo",
   Event: "Evento",
-  "Result / Status": "Resultado / Estado",
-  "In life": "En la vida",
+  Details: "Detalles",
+  Area: "Zona",
   Scheduled: "Programado",
   Due: "Pendiente",
   "No events match the current filters.": "Ningún evento coincide con los filtros actuales.",

@@ -114,11 +114,17 @@
   min-width: 180px;
 }
 .result {
-  white-space: nowrap;
+  max-width: 360px;
 }
 .resultText {
   color: var(--text-muted);
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+/* one-line event summary shown when there are no lab values — the useful context that replaced the
+   mostly-empty Result/Status column. Wraps within the capped column width. */
+.detailText {
+  color: var(--text-muted);
 }
 .dash {
   color: var(--text-faint);
@@ -153,12 +159,15 @@
   background: color-mix(in srgb, var(--danger) 10%, transparent);
 }
 
-/* IN LIFE — a hairline per row; a mark (point) or bar (span) at its place in [birth … now] */
+/* AREA — a plain word naming the body region (or the event type when no region is set). */
 .lifeCol {
   width: 150px;
 }
 .life {
   width: 150px;
+}
+.area {
+  color: var(--text);
 }
 .lifeTrack {
   position: relative;

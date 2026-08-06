@@ -1,8 +1,9 @@
-import { useMemo, useState, type CSSProperties } from "react";
+import { useMemo, useState } from "react";
 import { useDashboard } from "../state/DashboardContext";
 import { useI18n } from "../i18n/i18n";
-import type { EventCategory } from "../data/types";
+import type { EventCategory, BodyRegion } from "../data/types";
 import { CATEGORY_ORDER } from "../data/categories";
+import { BODY_REGION_LABEL } from "../data/bodyRegions";
 import { categoryColor } from "../theme/tokens";
 import { CategoryIcon } from "./CategoryIcon";
 import { ViewToggle, type TimelineView } from "./ViewToggle";
@@ -17,7 +18,6 @@ import styles from "./RegisterView.module.css";
  */
 
 const YEAR_MS = 365.25 * 24 * 3600 * 1000;
-const SPAN_CATS = new Set<EventCategory>(["diagnosis", "medication"]);
 
 const CAT_LABEL: Record<EventCategory, string> = {
   diagnosis: "Diagnoses",
@@ -41,16 +41,14 @@ interface Row {
   dateMs: number;
   age: number;
   result: string | null;
+  summary: string;
+  summaryEn: string | null;
   status: "scheduled" | "due" | "overdue" | null;
-  startFrac: number;
-  endFrac: number;
-  isSpan: boolean;
+  region: BodyRegion | null;
 }
 
-const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
-
 export function RegisterView({ view, onView }: { view: TimelineView; onView: (v: TimelineView) => void }) {
-  const { patient, patientEvents, today, openEvent, selectedEventId, match, isFilterActive } = useDashboard();
+  const { patient, patientEvents, openEvent, selectedEventId, match, isFilterActive } = useDashboard();
   const { t, lang } = useI18n();
   const [sort, setSort] = useState<{ key: SortKey; dir: SortDir }>({ key: "date", dir: "desc" });
 
@@ -59,16 +57,8 @@ export function RegisterView({ view, onView }: { view: TimelineView; onView: (v:
   const rows = useMemo<Row[]>(() => {
     const keep = (id: string) => !isFilterActive || match.matchIds.has(id);
     const kept = patientEvents.filter((e) => keep(e.id));
-    // right edge of the life-line = the latest thing on record (covers future projections) or today
-    const rightMs = Math.max(
-      today,
-      ...kept.map((e) => new Date(e.endDate ?? e.date).getTime()),
-    );
-    const span = Math.max(1, rightMs - birthMs);
     return kept.map((e) => {
       const dateMs = new Date(e.date).getTime();
-      const isSpan = SPAN_CATS.has(e.category);
-      const endMs = e.endDate ? new Date(e.endDate).getTime() : today;
       return {
         id: e.id,
         cat: e.category,
@@ -76,13 +66,13 @@ export function RegisterView({ view, onView }: { view: TimelineView; onView: (v:
         dateMs,
         age: Math.max(0, Math.floor((dateMs - birthMs) / YEAR_MS)),
         result: e.values && e.values.length ? e.values.map((v) => `${v.label} ${v.value}`).join(" · ") : null,
+        summary: e.summary,
+        summaryEn: e.summaryEn ?? null,
         status: e.status && e.status !== "historical" ? e.status : null,
-        startFrac: clamp01((dateMs - birthMs) / span),
-        endFrac: clamp01(((isSpan ? endMs : dateMs) - birthMs) / span),
-        isSpan,
+        region: e.bodyRegion ?? null,
       };
     });
-  }, [patientEvents, isFilterActive, match, birthMs, today]);
+  }, [patientEvents, isFilterActive, match, birthMs]);
 
   const sorted = useMemo(() => {
     const arr = [...rows];
@@ -128,7 +118,7 @@ export function RegisterView({ view, onView }: { view: TimelineView; onView: (v:
             <ViewToggle view={view} onChange={onView} />
           </div>
           <div className={tl.sub}>
-            {t("Sort by any column, or find anything with your browser's Ctrl-F. The last column shows where in life each row sits.")}
+            {t("Sort by any column, or find anything with your browser's Ctrl-F.")}
           </div>
         </div>
         <div className={styles.count}>{t("{n} events", { n: sorted.length })}</div>
@@ -143,10 +133,10 @@ export function RegisterView({ view, onView }: { view: TimelineView; onView: (v:
               <Header k="type" label={t("Type")} />
               <Header k="event" label={t("Event")} />
               <th>
-                <span className={styles.thStatic}>{t("Result / Status")}</span>
+                <span className={styles.thStatic}>{t("Details")}</span>
               </th>
               <th className={styles.lifeCol}>
-                <span className={styles.thStatic}>{t("In life")}</span>
+                <span className={styles.thStatic}>{t("Area")}</span>
               </th>
             </tr>
           </thead>
@@ -180,24 +170,14 @@ export function RegisterView({ view, onView }: { view: TimelineView; onView: (v:
                     </span>
                   ) : r.result ? (
                     <span className={styles.resultText}>{r.result}</span>
+                  ) : (lang === "en" ? r.summaryEn ?? r.summary : r.summary) ? (
+                    <span className={styles.detailText}>{lang === "en" ? r.summaryEn ?? r.summary : r.summary}</span>
                   ) : (
                     <span className={styles.dash}>—</span>
                   )}
                 </td>
                 <td className={styles.life}>
-                  <span className={styles.lifeTrack}>
-                    {r.isSpan ? (
-                      <span
-                        className={styles.lifeBar}
-                        style={{ left: `${r.startFrac * 100}%`, width: `${Math.max(1, (r.endFrac - r.startFrac) * 100)}%`, background: categoryColor[r.cat] } as CSSProperties}
-                      />
-                    ) : (
-                      <span
-                        className={styles.lifeMark}
-                        style={{ left: `${r.startFrac * 100}%`, background: categoryColor[r.cat] } as CSSProperties}
-                      />
-                    )}
-                  </span>
+                  <span className={styles.area}>{r.region ? t(BODY_REGION_LABEL[r.region]) : t(CAT_LABEL[r.cat])}</span>
                 </td>
               </tr>
             ))}
